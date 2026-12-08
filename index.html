@@ -4,6 +4,41 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Surfing at 110th Street — Nun's Beach, Stone Harbor NJ</title>
+<link rel="icon" type="image/x-icon" href="favicon.ico">
+<link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="canonical" href="https://games.sensicode99.com/surfing-110th-street/">
+<meta name="description" content="Surfing at 110th Street: a free browser wave-balance game at Nun's Beach, Stone Harbor NJ. Stay in the pocket, throw tricks, and mind the jellyfish. No downloads, no sign-ups.">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "VideoGame",
+  "name": "Surfing at 110th Street",
+  "url": "https://games.sensicode99.com/surfing-110th-street/",
+  "description": "Surfing at 110th Street: a free browser wave-balance game at Nun's Beach, Stone Harbor NJ. Stay in the pocket, throw tricks, and mind the jellyfish. No downloads, no sign-ups.",
+  "genre": "Wave Balance",
+  "gamePlatform": "Web browser",
+  "applicationCategory": "Game",
+  "operatingSystem": "Any (web browser)",
+  "image": "https://games.sensicode99.com/surfing-110th-street/og.png",
+  "author": {
+    "@type": "Person",
+    "name": "Richard Ceglarski"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "SENSICODE99",
+    "url": "https://sensicode99.com/"
+  },
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD",
+    "availability": "https://schema.org/InStock"
+  }
+}
+</script>
+
 <!-- Open Graph / Twitter Card -->
 <meta property="og:type" content="website">
 <meta property="og:title" content="Surfing at 110th Street">
@@ -72,7 +107,34 @@
     font-family:inherit; font-size:17px; font-weight:bold; padding:11px 28px; cursor:pointer;
   }
   .bigbtn:hover{background:#ffd97a;}
+  .bigbtn.alt{background:#2e5a74; color:var(--ink); border-color:#4d7d99;}
+  .bigbtn.alt:hover{background:#3a6d8c;}
+  .btnrow{display:flex; gap:10px; flex-wrap:wrap; justify-content:center;}
+  /* ---------- Pete ---------- */
+  .pete{text-align:left; width:100%; max-width:560px; margin:4px 0 12px;}
+  .pete .who{font-size:11px; font-weight:bold; letter-spacing:2px; color:var(--gold); margin-bottom:5px;}
+  .pete .line{
+    background:rgba(255,255,255,.07); border:1px solid var(--line);
+    border-left:4px solid var(--gold); border-radius:8px;
+    padding:6px 10px; font-size:13.5px; line-height:1.45; margin-bottom:5px;
+  }
+  #peteBubble{
+    position:absolute; top:10px; left:10px; z-index:4; max-width:62%;
+    background:rgba(10,26,34,.92); border:1px solid var(--gold); border-radius:10px;
+    color:var(--foam); font-size:12.5px; line-height:1.4; padding:7px 11px;
+    pointer-events:none; text-align:left;
+  }
+  #peteBubble b{color:var(--gold); letter-spacing:1px;}
   .hidden{display:none !important;}
+  /* ---------- Small screens: panels scroll, nothing overlaps ---------- */
+  @media (max-width:640px){
+    .overlay{justify-content:flex-start; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:14px 12px;}
+    .overlay h2{font-size:23px;}
+    .overlay p{font-size:13px;}
+    .pete .line{font-size:12.5px;}
+    .bigbtn{font-size:16px; padding:12px 20px;}
+    #peteBubble{font-size:11.5px; max-width:78%;}
+  }
 </style>
 </head>
 <body>
@@ -89,29 +151,42 @@
 
   <div id="gameBox">
     <canvas id="game" width="768" height="432"></canvas>
+    <div id="peteBubble" class="hidden"></div>
 
     <div class="overlay" id="startScreen">
       <h2>🏄 SURFING AT 110TH STREET</h2>
       <div class="place">Nun's Beach — Stone Harbor, NJ</div>
       <div class="proud">One of the cleanest beaches in the world.</div>
-      <p>The break at Nun's Beach — the surf beach at 110th Street in Stone Harbor.
-         A long, clean, peeling face… and exactly one sweet spot. Find the
-         <b>pocket</b>, stay in it, and style on it.</p>
-      <div class="howto">
-        🏄 Ride the face: <b>↑ / ↓</b> or <b>W / S</b> — or hold the <b>upper / lower half</b> of the screen.<br>
-        🌟 Stay in the glowing <b>POCKET</b> to score fast and charge your <b>STYLE</b> meter.<br>
-        🌀 <b>Space</b> (or the TRICK button) with a charged meter throws a trick: <b>+150</b>.<br>
-        ⭐ Grab stars and 🐚 shells. 🪼 Jellyfish and 🦈 fins end the ride.<br>
-        ⚠️ Too high = over the falls. Too low = the wave rolls right past you.
+      <div class="pete">
+        <div class="who">🧢 PETE — YOUR SURF BUDDY</div>
+        <div class="line">"Yo! Pete. I saved you the good board."</div>
+        <div class="line">"See the gold band on the wave? That's the <b>POCKET</b>. Live in it — that's where the points are."</div>
+        <div class="line">"Ride the face: <b>↑ / ↓</b> keys — or hold the <b>top / bottom half</b> of the screen."</div>
+        <div class="line">"Pocket time charges your <b>STYLE</b>. Full meter? <b>SPACE</b> throws a trick — <b>+150</b>."</div>
+        <div class="line">"Stars ⭐ and shells 🐚: grab 'em. Jellyfish 🪼 and fins 🦈: hard no."</div>
+        <div class="line">"Too high, you go over the falls. Too low, the wave leaves without you. Ready?"</div>
       </div>
-      <button class="bigbtn" id="startBtn">PADDLE OUT</button>
+      <button class="bigbtn" id="startBtn">🏄 PADDLE OUT</button>
       <p id="bestLine" style="margin-top:12px; font-size:12px; color:#ffe9a8;"></p>
     </div>
 
+    <div class="overlay hidden" id="choiceScreen">
+      <h2 id="choiceTitle">🌊 WIPEOUT</h2>
+      <div class="pete">
+        <div class="who">🧢 PETE</div>
+        <div class="line" id="peteLine"></div>
+      </div>
+      <p id="choiceStats"></p>
+      <div class="btnrow">
+        <button class="bigbtn" id="backOutBtn">🌊 PADDLE BACK OUT</button>
+        <button class="bigbtn alt" id="headInBtn">🏖️ HEAD IN</button>
+      </div>
+    </div>
+
     <div class="overlay hidden" id="endScreen">
-      <h2>🌊 WIPEOUT</h2>
+      <h2>🏖️ BACK ON THE SAND</h2>
       <p id="endText"></p>
-      <button class="bigbtn" id="againBtn">RIDE AGAIN</button>
+      <button class="bigbtn" id="againBtn">🏄 SURF AGAIN</button>
     </div>
   </div>
 
@@ -164,7 +239,7 @@ const ITEM_DEF = {
 };
 
 // ---------- Game state ----------
-let gameState;                     // 'menu' | 'playing' | 'dead'
+let gameState;                     // 'menu' | 'playing' | 'choice' | 'ended'
 let paused;
 let surfer, items, particles, floaters;
 let distPx, scorePts, pocketPos, speed, scroll, simTime, shake;
@@ -173,6 +248,52 @@ let upHeld = false, downHeld = false;
 let pointerHeld = false, pointerDir = 0;
 let testMove = null;               // headless-test override for input
 let best = parseInt(localStorage.getItem('surfing_110th_best') || '0', 10);
+
+// ---------- Session (a string of waves, out with Pete) ----------
+// Per-wave scoring is unchanged; the SESSION total is the sum of every wave
+// paddled before heading in, and the stored best is the best session total.
+let sessionScore = 0, sessionWaves = 0, sessionDist = 0;
+
+// ---------- Pete's one-liners ----------
+const PETE_WIPE = {
+  high:  '"Over the falls! Spectacular. Painful — but spectacular."',
+  low:   '"You sank, it left. That wave has commitment issues."',
+  jelly: '"Jellyfish got you. I DID yell. You were busy screaming."',
+  shark: '"That fin owns the break now. We respect the new landlord."'
+};
+const PETE_TITLES = { high: '🌊 WIPEOUT', low: '🌊 WIPEOUT', jelly: '🪼 STUNG!', shark: '🦈 CLOSE CALL!' };
+const PETE_BACK_OUT = [
+  '"Again. The set is still rolling."',
+  '"That\'s the spirit. Salt water fixes everything."',
+  '"Back out we go. The pocket missed you."',
+  '"One more. Then one more after that. That\'s surfing."'
+];
+const PETE_TRICK = [
+  '"OHHH! Did EVERYONE see that?!"',
+  '"Textbook! If textbooks were cool."',
+  '"The judges are crying. Happy tears."'
+];
+const PETE_STAR  = ['"Shiny! Bank it!"', '"Star power, baby."'];
+const PETE_SHELL = ['"Souvenir!"', '"Shell yeah."'];
+const PETE_CLOSE = [
+  '"Same time tomorrow. I\'ll bring the wax."',
+  '"Good session. The beach approves."',
+  '"You surf like a local now. Almost."'
+];
+function pickLine(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+// ---------- Pete's speech bubble (big moments only, sparingly) ----------
+let peteTimer = null, peteCoolUntil = 0;
+function peteSay(text) {
+  const now = (typeof performance !== 'undefined' ? performance.now() : Date.now());
+  if (now < peteCoolUntil) return;
+  peteCoolUntil = now + 5000;               // never more than one line per 5s
+  const el = document.getElementById('peteBubble');
+  el.innerHTML = '<b>PETE</b> ' + text;
+  el.classList.remove('hidden');
+  if (peteTimer) clearTimeout(peteTimer);
+  peteTimer = setTimeout(() => { el.classList.add('hidden'); }, 2600);
+}
 
 // ---------- Hub stats (shared with the games hub page) ----------
 const HUB_KEY = 'sensicode99_game_stats';
@@ -189,12 +310,158 @@ function hubWrite(bestVal, bestLabel, addSecs) {
 }
 function hubTick(dt) { // call once per frame while a run is live and unpaused
   hubPending += dt;
-  if (hubPending >= 5) { const w = Math.floor(hubPending); hubPending -= w; hubWrite(null, null, w); }
+  if (hubPending >= 5) { const w = Math.floor(hubPending); hubPending -= w; hubWrite(null, null, w); trkTick(w); }
 }
 function hubFlush() { // call on game over / pause / pagehide so no playtime is lost
-  if (hubPending >= 1) { const w = Math.floor(hubPending); hubPending -= w; hubWrite(null, null, w); }
+  if (hubPending >= 1) { const w = Math.floor(hubPending); hubPending -= w; hubWrite(null, null, w); trkTick(w); }
 }
 if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('pagehide', hubFlush);
+
+/* ============ SENSICODE99 global tracker (fire-and-forget) ============
+   Anonymous play/time reporting + the Top-10 leaderboard initials flow.
+   A dead or blocked tracker changes nothing: every call is wrapped. */
+var TRACKER_URL = 'https://sensicode99-stats.sensimillhai.workers.dev';
+var TRK_ID = 'surfing-110th-street';
+var trkPending = 0;   /* seconds of play not yet reported */
+var trkRunWave = 0;   /* mount-fund-defense only: highest wave cleared this run */
+function trkSend(payload) {
+  try {
+    var body = JSON.stringify(payload);
+    if (navigator.sendBeacon) {
+      navigator.sendBeacon(TRACKER_URL + '/report', new Blob([body], { type: 'text/plain' }));
+    } else if (window.fetch) {
+      fetch(TRACKER_URL + '/report', { method: 'POST', body: body, keepalive: true, headers: { 'Content-Type': 'text/plain' } }).then(function () {}, function () {});
+    }
+  } catch (e) { /* tracker is optional — the game plays on */ }
+}
+function trkPlay() { trkSend({ game: TRK_ID, play: 1, seconds: 0 }); }
+function trkTick(add) {
+  if (!(add > 0)) return;
+  trkPending += add;
+  if (trkPending >= 30) {
+    var chunk = Math.floor(trkPending / 30) * 30;
+    trkPending -= chunk;
+    trkSend({ game: TRK_ID, seconds: chunk });
+  }
+}
+function trkFlush() {
+  var whole = Math.floor(trkPending);
+  if (whole > 0) { trkPending -= whole; trkSend({ game: TRK_ID, seconds: whole }); }
+}
+if (window.addEventListener) window.addEventListener('pagehide', trkFlush);
+function trkGameOver(score, label) {
+  trkFlush();
+  trkSend({ game: TRK_ID, seconds: 0, score: score, bestLabel: label });
+  trkBoardPrompt(score, label);
+}
+function trkFetchStats(cb) {
+  var done = false;
+  function finish(data) { if (!done) { done = true; cb(data); } }
+  try {
+    if (!window.fetch) { finish(null); return; }
+    setTimeout(function () { finish(null); }, 3000);
+    fetch(TRACKER_URL + '/stats', { cache: 'no-store' }).then(function (r) {
+      if (!r.ok) throw new Error('stats');
+      return r.json();
+    }).then(function (data) { finish(data); }).catch(function () { finish(null); });
+  } catch (e) { finish(null); }
+}
+function trkBoardPrompt(score, label) {
+  try {
+    if (!(score > 0)) return;
+    trkFetchStats(function (data) {
+      if (!data || !data.boards) return;
+      var board = data.boards[TRK_ID] || [];
+      var qualifies = board.length < 10 || score > board[board.length - 1].score;
+      if (qualifies) trkShowInitials(score, label);
+    });
+  } catch (e) { /* silent */ }
+}
+function trkClaimName(name) {
+  /* Members club: if this device plays under `name` but has no member
+     number yet, claim it (or fetch the number) — fire-and-forget. A taken
+     name or a dead tracker is ignored silently; the claim surfaces on the
+     hub / leaderboards pages handle the messaging. */
+  try {
+    var user = '', no = '';
+    try { user = localStorage.getItem('sensicode99_username') || ''; } catch (e) {}
+    try { no = localStorage.getItem('sensicode99_member_no') || ''; } catch (e) {}
+    if (no) return;
+    if (user && user !== name) return;
+    if (!window.fetch) return;
+    fetch(TRACKER_URL + '/register', { method: 'POST', body: JSON.stringify({ name: name }), headers: { 'Content-Type': 'text/plain' } })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (res) {
+        if (res && res.ok) {
+          try {
+            if (!user) localStorage.setItem('sensicode99_username', res.name || name);
+            if (typeof res.memberNo === 'number') localStorage.setItem('sensicode99_member_no', String(res.memberNo));
+          } catch (e) {}
+        }
+      })
+      .catch(function () { /* silent */ });
+  } catch (e) { /* silent */ }
+}
+function trkShowInitials(score, label) {
+  try {
+    if (document.getElementById('trkOverlay')) return;
+    var last = '';
+    try { last = localStorage.getItem('sensicode99_username') || localStorage.getItem(TRK_ID + '_initials') || ''; } catch (e) {}
+    var ov = document.createElement('div');
+    ov.id = 'trkOverlay';
+    ov.setAttribute('style', 'position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:9999;background:#0d1420;border:2px solid #ffd94d;border-radius:12px;padding:14px 16px;color:#e8edf5;font-family:ui-monospace,Menlo,Consolas,monospace;text-align:center;box-shadow:0 10px 34px rgba(0,0,0,.55);max-width:92vw;');
+    var head = document.createElement('div');
+    head.textContent = '🏆 TOP 10 — ENTER YOUR NAME';
+    head.setAttribute('style', 'font-size:15px;letter-spacing:.12em;margin-bottom:8px;');
+    ov.appendChild(head);
+    var row = document.createElement('div');
+    var input = document.createElement('input');
+    input.type = 'text';
+    input.maxLength = 10;
+    input.placeholder = 'YOUR NAME';
+    input.value = last;
+    input.setAttribute('style', 'width:230px;font-size:22px;text-align:center;letter-spacing:.18em;text-transform:uppercase;font-family:inherit;background:#131a28;color:#ffd94d;border:1px solid #26334d;border-radius:8px;padding:6px 4px 6px 10px;');
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.textContent = 'SAVE';
+    btn.setAttribute('style', 'margin-left:10px;font-size:16px;font-family:inherit;letter-spacing:.1em;background:#ffd94d;color:#0d1420;border:0;border-radius:8px;padding:9px 16px;cursor:pointer;font-weight:700;');
+    var close = document.createElement('button');
+    close.type = 'button';
+    close.textContent = '✕';
+    close.setAttribute('style', 'margin-left:8px;font-size:14px;background:transparent;color:#9fb0c7;border:0;cursor:pointer;');
+    close.onclick = function () { if (ov.parentNode) ov.parentNode.removeChild(ov); };
+    btn.onclick = function () {
+      btn.disabled = true;
+      var name = (input.value || '').toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 10) || 'ACE';
+      try { localStorage.setItem(TRK_ID + '_initials', name); } catch (e) {}
+      trkClaimName(name);
+      function finish(msg) {
+        ov.innerHTML = '';
+        var line = document.createElement('div');
+        line.textContent = msg;
+        line.setAttribute('style', 'font-size:16px;letter-spacing:.08em;');
+        ov.appendChild(line);
+        setTimeout(function () { if (ov.parentNode) ov.parentNode.removeChild(ov); }, 4200);
+      }
+      try {
+        fetch(TRACKER_URL + '/report', { method: 'POST', body: JSON.stringify({ game: TRK_ID, board: { name: name, score: score, label: label } }), headers: { 'Content-Type': 'text/plain' } })
+          .then(function (r) { if (!r.ok) throw new Error('post'); return r.json(); })
+          .then(function (res) {
+            if (res && typeof res.rank === 'number' && res.rank > 0) finish('🏆 #' + res.rank + ' on the board!');
+            else if (res && res.rank === -1) finish("So close — didn't crack the Top 10");
+            else if (ov.parentNode) ov.parentNode.removeChild(ov);
+          })
+          .catch(function () { if (ov.parentNode) ov.parentNode.removeChild(ov); });
+      } catch (e) { if (ov.parentNode) ov.parentNode.removeChild(ov); }
+    };
+    row.appendChild(input);
+    row.appendChild(btn);
+    row.appendChild(close);
+    ov.appendChild(row);
+    document.body.appendChild(ov);
+    try { input.focus(); input.select(); } catch (e) {}
+  } catch (e) { /* silent */ }
+}
 if (best > 0) hubWrite(best, best.toLocaleString('en-US') + ' pts', 0); // seed the hub with any existing best
 
 function pocketPosAt(t) {
@@ -283,6 +550,7 @@ function doTrick() {
   spray(tp0.x, tp0.y, 16, '255,255,255');
   addFloater('🌀 TRICK +' + TRICK_POINTS, tp0.x, tp0.y - 44, '#f5c542');
   setMsg('🌀 Style spent well. The beach approves.');
+  peteSay(pickLine(PETE_TRICK));
   return true;
 }
 
@@ -307,32 +575,69 @@ function sparkle(x, y) {
 }
 function addFloater(text, x, y, color) { floaters.push({ text, x, y, color, ttl: 1.0 }); }
 
-// ---------- Death ----------
-const DEATH_LINES = {
-  high:  'Over the falls! You climbed too high and the lip threw you right over.',
-  low:   'Too low on the face — the wave rolled right past and left you in the whitewater.',
-  jelly: '🪼 Jellyfish sting. The lifeguards at 110th Street warned you. Twice.',
-  shark: '🦈 A fin crossed the face. You wisely donated the wave to it.'
-};
+// ---------- Wave end → Pete reacts → paddle back out, or head in ----------
 function die(cause) {
   if (gameState !== 'playing') return;
-  gameState = 'dead';
+  gameState = 'choice';
   lastCause = cause;
   shake = 8;
   const dp0 = facePoint(SURFER_X, surfer.facePos);
   spray(dp0.x, dp0.y, 18, '255,255,255');
-  const s = score();
-  if (s > best) {
-    best = s;
+  // Bank the wave into the session; the best is settled when you head in.
+  const ws = score();
+  sessionScore += ws;
+  sessionWaves += 1;
+  sessionDist += distYd();
+  hubFlush();
+  document.getElementById('choiceTitle').textContent = PETE_TITLES[cause] || '🌊 WIPEOUT';
+  document.getElementById('peteLine').textContent = '🧢 ' + (PETE_WIPE[cause] || '"Again?"');
+  document.getElementById('choiceStats').textContent =
+    'That wave: ' + distYd() + ' yd · +' + ws + ' pts. ' +
+    'Session: ' + sessionScore + ' pts · ' + sessionWaves +
+    (sessionWaves === 1 ? ' wave' : ' waves') + ' ridden.';
+  document.getElementById('choiceScreen').classList.remove('hidden');
+  updateHUD();
+}
+
+function paddleBackOut() {
+  if (gameState !== 'choice') return;
+  document.getElementById('choiceScreen').classList.add('hidden');
+  resetGame();
+  setMsg('🧢 Pete: ' + pickLine(PETE_BACK_OUT));
+}
+
+function headIn() {
+  if (gameState !== 'choice') return;
+  document.getElementById('choiceScreen').classList.add('hidden');
+  gameState = 'ended';
+  let newBest = false;
+  if (sessionScore > best) {
+    best = sessionScore;
+    newBest = true;
     localStorage.setItem('surfing_110th_best', String(best));
     hubWrite(best, best.toLocaleString('en-US') + ' pts', 0);
   }
-  hubFlush();
   document.getElementById('endText').textContent =
-    DEATH_LINES[cause] + ' Distance: ' + distYd() + ' yd — Score: ' + s + '. ' +
-    'Best score: ' + best + '. The beach isn\'t going anywhere.';
+    '🧢 Pete: ' + pickLine(PETE_CLOSE) + ' ' +
+    'Waves ridden: ' + sessionWaves + ' · Total distance: ' + sessionDist + ' yd · ' +
+    'Session score: ' + sessionScore +
+    (newBest ? ' — NEW BEST SESSION! 🏆' : '. Best session: ' + best + '.') +
+    ' The beach isn\'t going anywhere.';
+  trkGameOver(sessionScore, sessionScore.toLocaleString('en-US') + ' pts');
   document.getElementById('endScreen').classList.remove('hidden');
+  if (best > 0) {
+    document.getElementById('bestLine').textContent = 'Your best session so far: ' + best + ' pts.';
+  }
   updateHUD();
+}
+
+function startSession() {
+  sessionScore = 0; sessionWaves = 0; sessionDist = 0;
+  trkPlay();
+  document.getElementById('startScreen').classList.add('hidden');
+  document.getElementById('endScreen').classList.add('hidden');
+  document.getElementById('choiceScreen').classList.add('hidden');
+  resetGame();
 }
 
 // ---------- Input direction ----------
@@ -417,6 +722,7 @@ function update(dt) {
       const ipf = facePoint(it.x, it.facePos);
       sparkle(ipf.x, ipf.y);
       addFloater('+' + POINTS[it.kind], ipf.x, ipf.y - 18, '#f5c542');
+      peteSay(pickLine(it.kind === 'star' ? PETE_STAR : PETE_SHELL));
     }
   }
   items = items.filter(it => !it.gone && it.x > -50);
@@ -765,7 +1071,7 @@ function setText(id, val) {
 }
 function updateHUD() {
   setText('distTxt', distYd() + ' yd');
-  setText('scoreTxt', String(score()));
+  setText('scoreTxt', String(sessionScore + score()));
   setText('styleTxt', Math.round(surfer.style) + '%');
   setText('bestTxt', String(best));
 }
@@ -808,12 +1114,14 @@ document.addEventListener('keydown', ev => {
     ev.preventDefault();
     if (gameState === 'playing') doTrick();
     else if (gameState === 'menu') startFromMenu();
-    else if (gameState === 'dead') restart();
+    else if (gameState === 'choice') paddleBackOut();
+    else if (gameState === 'ended') startSession();
   } else if (ev.code === 'KeyP') {
     togglePause();
   } else if (ev.code === 'Enter') {
     if (gameState === 'menu') startFromMenu();
-    else if (gameState === 'dead') restart();
+    else if (gameState === 'choice') paddleBackOut();
+    else if (gameState === 'ended') startSession();
   }
 });
 document.addEventListener('keyup', ev => {
@@ -831,18 +1139,13 @@ function togglePause() {
 document.getElementById('pauseBtn').onclick = togglePause;
 document.getElementById('trickBtn').onclick = () => { doTrick(); };
 
-function startFromMenu() {
-  document.getElementById('startScreen').classList.add('hidden');
-  resetGame();
-}
-function restart() {
-  document.getElementById('endScreen').classList.add('hidden');
-  resetGame();
-}
-document.getElementById('startBtn').onclick = startFromMenu;
-document.getElementById('againBtn').onclick = restart;
+function startFromMenu() { startSession(); }
+document.getElementById('startBtn').onclick = startSession;
+document.getElementById('againBtn').onclick = startSession;
+document.getElementById('backOutBtn').onclick = paddleBackOut;
+document.getElementById('headInBtn').onclick = headIn;
 if (best > 0) {
-  document.getElementById('bestLine').textContent = 'Your best score so far: ' + best + '.';
+  document.getElementById('bestLine').textContent = 'Your best session so far: ' + best + ' pts.';
 }
 
 // ---------- Main loop ----------
@@ -874,10 +1177,12 @@ if (typeof module !== 'undefined' && module.exports) {
     POINTS, HAZARDS, ITEM_DEF,
     pocketPosAt, crestY, faceYAt, distYd, score, inPocket,
     resetGame, update, doTrick, spawnItem, setMove, die,
+    startSession, paddleBackOut, headIn,
     get state() {
       return {
         gameState, paused, surfer, items, scorePts, pocketPos,
-        speed, distPx, best, lastCause, inPocket: inPocket()
+        speed, distPx, best, lastCause, inPocket: inPocket(),
+        sessionScore, sessionWaves, sessionDist
       };
     }
   };
