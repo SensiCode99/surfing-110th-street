@@ -199,6 +199,29 @@ function crestY(x) {
     + Math.sin((x + scroll) * 0.027 - simTime * 0.35) * 10;
 }
 function faceYAt(x, fp) { return crestY(x) + fp * FACE_H; }
+
+// ---------- Wave shape (art pass: a real curling barrel) ----------
+// Gameplay still computes everything in face coordinates (fp: 0 = crest,
+// 1 = trough) exactly as before — faceYAt above is untouched. facePoint()
+// is only how a face coordinate is DRAWN: the profile is eased (steep under
+// the lip, flattening into the trough) and the top of the face leans forward,
+// toward the break, so the band reads as a concave scoop with the lip
+// thrown over it. Everything drawn on the face goes through facePoint().
+const LIP_DROP = 64;      // px the curling lip hangs below the crest line
+const THROAT_H = 54;      // px of shadowed tube interior under the lip tip
+function faceEase(fp) { return fp <= 0 ? fp : Math.pow(fp, 0.8); }
+function facePoint(x, fp) {
+  const xs = x - 26 * Math.pow(1 - fp, 2);   // lean: top of the face thrown forward
+  return { x: xs, y: crestY(xs) + faceEase(fp) * FACE_H };
+}
+function lipDropAt(x) {   // the lip breathes with the same phase family as crestY
+  return LIP_DROP * (1
+    + 0.13 * Math.sin((x + scroll) * 0.017 + simTime * 0.55)
+    + 0.07 * Math.sin((x + scroll) * 0.041 - simTime * 0.32));
+}
+function lipTip(x) {      // the thrown-forward tip of the curling lip
+  return { x: x - 40, y: crestY(x) + lipDropAt(x) };
+}
 function distYd() { return Math.floor(distPx / PX_PER_YD); }
 function score() { return Math.floor(scorePts); }
 function inPocket() { return Math.abs(surfer.facePos - pocketPos) <= POCKET_HALF; }
@@ -246,8 +269,9 @@ function doTrick() {
   surfer.trickActive = true;
   surfer.trickT = 0;
   scorePts += TRICK_POINTS;
-  spray(SURFER_X, faceYAt(SURFER_X, surfer.facePos), 16, '255,255,255');
-  addFloater('🌀 TRICK +' + TRICK_POINTS, SURFER_X, faceYAt(SURFER_X, surfer.facePos) - 44, '#f5c542');
+  const tp0 = facePoint(SURFER_X, surfer.facePos);
+  spray(tp0.x, tp0.y, 16, '255,255,255');
+  addFloater('🌀 TRICK +' + TRICK_POINTS, tp0.x, tp0.y - 44, '#f5c542');
   setMsg('🌀 Style spent well. The beach approves.');
   return true;
 }
@@ -285,7 +309,8 @@ function die(cause) {
   gameState = 'dead';
   lastCause = cause;
   shake = 8;
-  spray(SURFER_X, faceYAt(SURFER_X, surfer.facePos), 18, '255,255,255');
+  const dp0 = facePoint(SURFER_X, surfer.facePos);
+  spray(dp0.x, dp0.y, 18, '255,255,255');
   const s = score();
   if (s > best) {
     best = s;
@@ -350,8 +375,9 @@ function update(dt) {
     surfer.style = Math.min(100, surfer.style + STYLE_GAIN * dt);
     scorePts += POCKET_PTS * dt;
     if (Math.random() < 0.35) {
+      const spf = facePoint(SURFER_X, surfer.facePos);
       particles.push({
-        x: SURFER_X - 16, y: faceYAt(SURFER_X, surfer.facePos) + 8,
+        x: spf.x - 16, y: spf.y + 8,
         vx: -60 - Math.random() * 50, vy: -10 - Math.random() * 25,
         ttl: 0.3, max: 0.3, r: 2 + Math.random() * 2, color: '255,255,255'
       });
@@ -378,8 +404,9 @@ function update(dt) {
       if (HAZARDS[it.kind]) { die(it.kind); return; }
       it.gone = true;
       scorePts += POINTS[it.kind];
-      sparkle(it.x, faceYAt(it.x, it.facePos));
-      addFloater('+' + POINTS[it.kind], it.x, faceYAt(it.x, it.facePos) - 18, '#f5c542');
+      const ipf = facePoint(it.x, it.facePos);
+      sparkle(ipf.x, ipf.y);
+      addFloater('+' + POINTS[it.kind], ipf.x, ipf.y - 18, '#f5c542');
     }
   }
   items = items.filter(it => !it.gone && it.x > -50);
@@ -505,6 +532,20 @@ function drawBeach() {
 }
 
 // ---------- Rendering ----------
+// Trace the band between two face coordinates through facePoint(), sampling
+// past both screen edges so the forward lean never opens a gap.
+function traceFaceBand(fpTop, fpBot) {
+  ctx.beginPath();
+  let p = facePoint(-48, fpTop); ctx.moveTo(p.x, p.y);
+  for (let x = -32; x <= W + 48; x += 16) { p = facePoint(x, fpTop); ctx.lineTo(p.x, p.y); }
+  for (let x = W + 48; x >= -48; x -= 16) { p = facePoint(x, fpBot); ctx.lineTo(p.x, p.y); }
+  ctx.closePath();
+}
+function traceFaceLine(fp) {
+  ctx.beginPath();
+  let p = facePoint(-48, fp); ctx.moveTo(p.x, p.y);
+  for (let x = -32; x <= W + 48; x += 16) { p = facePoint(x, fp); ctx.lineTo(p.x, p.y); }
+}
 function draw() {
   ctx.save();
   if (shake > 0) ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
@@ -532,67 +573,118 @@ function draw() {
   ctx.closePath();
   ctx.fillStyle = '#a8dde6'; ctx.fill();
 
-  // The wave face
+  // The wave body — crest to trough, but traced through facePoint(), so the
+  // silhouette itself scoops: steep and leaning under the lip, flattening
+  // into the trough. A concave C, not a straight diagonal band.
   const face = ctx.createLinearGradient(0, 130, 0, 420);
   face.addColorStop(0, '#17707f');
   face.addColorStop(0.45, '#2b9db0');
   face.addColorStop(1, '#6fd3d9');
-  ctx.beginPath();
-  ctx.moveTo(0, crestY(0));
-  for (let x = 16; x <= W; x += 16) ctx.lineTo(x, crestY(x));
-  for (let x = W; x >= 0; x -= 16) ctx.lineTo(x, crestY(x) + FACE_H);
-  ctx.closePath();
+  traceFaceBand(0, 1);
   ctx.fillStyle = face; ctx.fill();
 
-  // The pocket — a glowing band on the face
-  const pTop = pocketPos - POCKET_HALF, pBot = pocketPos + POCKET_HALF;
+  // The curling lip — a band thrown over the top of the face, running from
+  // the crest line down and forward to its tip. This is what makes the tube.
+  const lipGrad = ctx.createLinearGradient(0, 120, 0, 300);
+  lipGrad.addColorStop(0, '#0a4a5a');
+  lipGrad.addColorStop(0.5, '#177f8c');
+  lipGrad.addColorStop(1, 'rgba(148,228,208,0.98)');
   ctx.beginPath();
-  ctx.moveTo(0, crestY(0) + pTop * FACE_H);
-  for (let x = 16; x <= W; x += 16) ctx.lineTo(x, crestY(x) + pTop * FACE_H);
-  for (let x = W; x >= 0; x -= 16) ctx.lineTo(x, crestY(x) + pBot * FACE_H);
+  ctx.moveTo(-48, crestY(-48));
+  for (let x = -32; x <= W + 48; x += 16) ctx.lineTo(x, crestY(x));
+  for (let x = W + 48; x >= -48; x -= 16) { const t = lipTip(x); ctx.lineTo(t.x, t.y); }
   ctx.closePath();
+  ctx.fillStyle = lipGrad; ctx.fill();
+
+  // The barrel interior — translucent deep-water shadow hanging under the
+  // lip tip, deepest right at the tip and dissolving down the face in five
+  // feathered bands, so the tube reads as hollow. The pocket zone lives in
+  // this shadow.
+  for (const band of [[1, 0.05], [0.8, 0.06], [0.6, 0.07], [0.42, 0.08], [0.26, 0.09]]) {
+    ctx.beginPath();
+    let t = lipTip(-48); ctx.moveTo(t.x, t.y);
+    for (let x = -32; x <= W + 48; x += 16) { t = lipTip(x); ctx.lineTo(t.x, t.y); }
+    for (let x = W + 48; x >= -48; x -= 16) { t = lipTip(x); ctx.lineTo(t.x + 8 * band[0], t.y + THROAT_H * band[0]); }
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(7,60,70,' + band[1] + ')'; ctx.fill();
+  }
+
+  // The pocket — a glowing band on the face, following the curved face
+  const pTop = pocketPos - POCKET_HALF, pBot = pocketPos + POCKET_HALF;
+  traceFaceBand(pTop, pBot);
   ctx.fillStyle = 'rgba(245,197,66,' + (0.24 + 0.08 * Math.sin(simTime * 4)) + ')';
   ctx.fill();
   ctx.strokeStyle = 'rgba(245,197,66,0.75)'; ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(0, crestY(0) + pTop * FACE_H);
-  for (let x = 16; x <= W; x += 16) ctx.lineTo(x, crestY(x) + pTop * FACE_H);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(0, crestY(0) + pBot * FACE_H);
-  for (let x = 16; x <= W; x += 16) ctx.lineTo(x, crestY(x) + pBot * FACE_H);
-  ctx.stroke();
+  traceFaceLine(pTop); ctx.stroke();
+  traceFaceLine(pBot); ctx.stroke();
 
-  // Foam streaks riding the face
+  // Foam streaks riding the face — both ends on the curved face
   ctx.strokeStyle = 'rgba(255,255,255,0.28)'; ctx.lineWidth = 3; ctx.lineCap = 'round';
   for (const s of STREAKS) {
     let sx = (s.x - scroll) % (W + 240);
     if (sx < 0) sx += (W + 240);
     sx -= 120;
     if (sx < -40 || sx > W + 40) continue;
-    const sy = faceYAt(sx, s.f);
+    const a = facePoint(sx, s.f), b = facePoint(sx - s.len, s.f);
     ctx.beginPath();
-    ctx.moveTo(sx, sy); ctx.lineTo(sx - s.len, sy + s.len * 0.35);
+    ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
     ctx.stroke();
   }
 
   // Crest foam
   ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 4;
   ctx.beginPath();
-  ctx.moveTo(0, crestY(0));
-  for (let x = 16; x <= W; x += 16) ctx.lineTo(x, crestY(x));
+  ctx.moveTo(-16, crestY(-16));
+  for (let x = 0; x <= W + 16; x += 16) ctx.lineTo(x, crestY(x));
   ctx.stroke();
   ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 3;
   ctx.beginPath();
-  ctx.moveTo(0, crestY(0) + 8);
-  for (let x = 16; x <= W; x += 16) ctx.lineTo(x, crestY(x) + 8);
+  ctx.moveTo(-16, crestY(-16) + 8);
+  for (let x = 0; x <= W + 16; x += 16) ctx.lineTo(x, crestY(x) + 8);
   ctx.stroke();
-  // Trough foam line
-  ctx.strokeStyle = 'rgba(255,255,255,0.5)';
+
+  // Foam along the lip tip, a dashed churn line just under it, the pale
+  // barrel-glow where light comes through the lip, and spray bursting off
+  // the tip as it throws over (deterministic — scrolls with the wave)
+  ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+  ctx.beginPath();
+  let tp = lipTip(-48); ctx.moveTo(tp.x, tp.y);
+  for (let x = -32; x <= W + 48; x += 16) { tp = lipTip(x); ctx.lineTo(tp.x, tp.y); }
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(178,255,238,0.26)'; ctx.lineWidth = 5;
+  ctx.beginPath();
+  tp = lipTip(-48); ctx.moveTo(tp.x, tp.y + 12);
+  for (let x = -32; x <= W + 48; x += 16) { tp = lipTip(x); ctx.lineTo(tp.x, tp.y + 12); }
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 3;
+  ctx.setLineDash([12, 14]); ctx.lineDashOffset = -scroll * 0.9;
+  ctx.beginPath();
+  tp = lipTip(-48); ctx.moveTo(tp.x, tp.y + 7);
+  for (let x = -32; x <= W + 48; x += 16) { tp = lipTip(x); ctx.lineTo(tp.x, tp.y + 7); }
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = 'rgba(255,255,255,0.55)';
+  for (let i = 0; i < 16; i++) {
+    let bx = (i * 173 - scroll) % (W + 160);
+    if (bx < 0) bx += (W + 160);
+    bx -= 80;
+    const bt = lipTip(bx);
+    ctx.beginPath(); ctx.arc(bt.x, bt.y + 3 + (i % 3) * 5, 2 + (i * 7) % 4, 0, Math.PI * 2); ctx.fill();
+  }
+
+  // Trough foam line + whitewash churn at the base, where the lip lands
+  ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 3;
   ctx.beginPath();
   ctx.moveTo(0, crestY(0) + FACE_H);
   for (let x = 16; x <= W; x += 16) ctx.lineTo(x, crestY(x) + FACE_H);
   ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,0.35)';
+  for (let i = 0; i < 14; i++) {
+    let bx = (i * 211 - scroll) % (W + 160);
+    if (bx < 0) bx += (W + 160);
+    bx -= 80;
+    ctx.beginPath(); ctx.arc(bx, crestY(bx) + FACE_H - 3 - (i % 2) * 5, 3 + (i * 5) % 5, 0, Math.PI * 2); ctx.fill();
+  }
 
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
 
@@ -600,7 +692,8 @@ function draw() {
   for (const it of items) {
     const def = ITEM_DEF[it.kind];
     ctx.font = def.size + 'px serif';
-    ctx.fillText(def.emoji, it.x, faceYAt(it.x, it.facePos) + Math.sin(simTime * 3 + it.phase) * 3);
+    const ip = facePoint(it.x, it.facePos);
+    ctx.fillText(def.emoji, ip.x, ip.y + Math.sin(simTime * 3 + it.phase) * 3);
   }
 
   // Particles
@@ -613,13 +706,14 @@ function draw() {
   }
   ctx.globalAlpha = 1;
 
-  // The surfer
-  const sy = faceYAt(SURFER_X, surfer.facePos);
+  // The surfer — on the curved face, under the lip when he's in the barrel
+  const sp = facePoint(SURFER_X, surfer.facePos);
+  const sy = sp.y;
   ctx.beginPath();
-  ctx.ellipse(SURFER_X, sy + 16, 30, 6, 0, 0, Math.PI * 2);
+  ctx.ellipse(sp.x, sy + 16, 30, 6, 0, 0, Math.PI * 2);
   ctx.fillStyle = 'rgba(255,255,255,0.5)'; ctx.fill();
   ctx.save();
-  ctx.translate(SURFER_X, sy);
+  ctx.translate(sp.x, sy);
   if (surfer.trickActive && surfer.trickT < TRICK_SPIN_TIME) {
     ctx.rotate((surfer.trickT / TRICK_SPIN_TIME) * Math.PI * 2);
   } else {
