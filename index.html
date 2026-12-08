@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Surfing at 110th Street — Nun's Beach, Stone Harbor NJ</title>
+<style>
+  :root{
+    --gold:#f5c542; --panel:#1d2f3a; --panel2:#274354; --ink:#eef7f2;
+    --accent:#ffc857; --danger:#e5534b; --line:#3a5a6a;
+    --foam:#eafcff;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    background:#10222b; color:var(--ink);
+    font-family:Verdana, Geneva, Tahoma, sans-serif;
+    display:flex; flex-direction:column; align-items:center;
+    padding:14px 8px 30px; min-height:100vh;
+  }
+  h1{font-size:26px; letter-spacing:1px; color:var(--foam); text-shadow:2px 2px 0 #000;}
+  h1 .sub{display:block; font-size:12px; color:#ffe9a8; letter-spacing:2px; margin-top:3px; text-shadow:none;}
+  #wrap{width:768px; max-width:96vw;}
+  /* ---------- HUD ---------- */
+  #hud{
+    display:flex; flex-wrap:wrap; gap:8px; align-items:stretch;
+    background:var(--panel); border:2px solid var(--line); border-radius:10px;
+    padding:8px; margin:10px 0 8px;
+  }
+  .stat{
+    background:var(--panel2); border:1px solid var(--line); border-radius:8px;
+    padding:5px 10px; font-size:13px; min-width:110px; text-align:center; flex:1;
+  }
+  .stat b{display:block; font-size:16px; color:#fff;}
+  .hbtn{
+    background:#2e5a74; color:var(--ink); border:2px solid #4d7d99; border-radius:8px;
+    font-family:inherit; font-size:13px; font-weight:bold; padding:6px 12px; cursor:pointer;
+  }
+  .hbtn:hover{background:#3a6d8c;}
+  /* ---------- Canvas ---------- */
+  #gameBox{position:relative; width:768px; max-width:96vw;}
+  canvas{
+    background:#9fd8e8; border:3px solid #0a161c; border-radius:8px; display:block;
+    width:100%; height:auto; cursor:pointer; touch-action:none;
+    -webkit-tap-highlight-color:transparent; user-select:none; -webkit-user-select:none;
+  }
+  #msg{min-height:20px; font-size:13px; color:var(--gold); margin-top:8px; text-align:center;}
+  #hint{font-size:11px; color:#8fb2c2; text-align:center; margin-top:2px;}
+  /* ---------- Overlays ---------- */
+  .overlay{
+    position:absolute; inset:0; background:rgba(8,20,28,.88);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center; padding:24px; border-radius:8px; z-index:5;
+  }
+  .overlay h2{font-size:32px; color:var(--foam); text-shadow:2px 2px 0 #000; margin-bottom:6px;}
+  .overlay .place{font-size:15px; color:#ffe9a8; letter-spacing:1px; margin-bottom:2px;}
+  .overlay .proud{font-size:12px; color:var(--gold); font-style:italic; margin-bottom:10px;}
+  .overlay p{font-size:14px; line-height:1.55; max-width:560px; margin-bottom:8px;}
+  .overlay .howto{text-align:left; font-size:13px; background:rgba(255,255,255,.06);
+    border:1px solid var(--line); border-radius:8px; padding:10px 16px; margin:8px 0 14px;}
+  .bigbtn{
+    background:var(--accent); color:#3a2a05; border:2px solid #ffe1a0; border-radius:10px;
+    font-family:inherit; font-size:17px; font-weight:bold; padding:11px 28px; cursor:pointer;
+  }
+  .bigbtn:hover{background:#ffd97a;}
+  .hidden{display:none !important;}
+</style>
+</head>
+<body>
+<h1>🏄 SURFING AT 110TH STREET <span class="sub">NUN'S BEACH · STONE HARBOR, NJ</span></h1>
+<div id="wrap">
+  <div id="hud">
+    <div class="stat">Distance<b id="distTxt">0 yd</b></div>
+    <div class="stat">Score<b id="scoreTxt">0</b></div>
+    <div class="stat">Style<b id="styleTxt">0%</b></div>
+    <div class="stat">Best<b id="bestTxt">0</b></div>
+    <button class="hbtn" id="trickBtn">🌀 Trick</button>
+    <button class="hbtn" id="pauseBtn">⏸ Pause</button>
+  </div>
+
+  <div id="gameBox">
+    <canvas id="game" width="768" height="432"></canvas>
+
+    <div class="overlay" id="startScreen">
+      <h2>🏄 SURFING AT 110TH STREET</h2>
+      <div class="place">Nun's Beach — Stone Harbor, NJ</div>
+      <div class="proud">One of the cleanest beaches in the world.</div>
+      <p>The break at Nun's Beach — the surf beach at 110th Street in Stone Harbor.
+         A long, clean, peeling face… and exactly one sweet spot. Find the
+         <b>pocket</b>, stay in it, and style on it.</p>
+      <div class="howto">
+        🏄 Ride the face: <b>↑ / ↓</b> or <b>W / S</b> — or hold the <b>upper / lower half</b> of the screen.<br>
+        🌟 Stay in the glowing <b>POCKET</b> to score fast and charge your <b>STYLE</b> meter.<br>
+        🌀 <b>Space</b> (or the TRICK button) with a charged meter throws a trick: <b>+150</b>.<br>
+        ⭐ Grab stars and 🐚 shells. 🪼 Jellyfish and 🦈 fins end the ride.<br>
+        ⚠️ Too high = over the falls. Too low = the wave rolls right past you.
+      </div>
+      <button class="bigbtn" id="startBtn">PADDLE OUT</button>
+      <p id="bestLine" style="margin-top:12px; font-size:12px; color:#ffe9a8;"></p>
+    </div>
+
+    <div class="overlay hidden" id="endScreen">
+      <h2>🌊 WIPEOUT</h2>
+      <p id="endText"></p>
+      <button class="bigbtn" id="againBtn">RIDE AGAIN</button>
+    </div>
+  </div>
+
+  <div id="msg"></div>
+  <div id="hint">↑ / ↓ or W / S = ride the face · hold upper/lower half on touch · Space = trick · P = pause · The pocket is the whole game.</div>
+</div>
+
+<script>
+"use strict";
+/* =====================================================================
+   SURFING AT 110TH STREET — an original little wave-balance game.
+   Ride the break at Nun's Beach, Stone Harbor, NJ. Stay in the pocket.
+   All art is emoji + canvas shapes. No external assets. No sound.
+   ===================================================================== */
+
+// ---------- Board ----------
+const W = 768, H = 432;
+const SURFER_X = 230;              // the surfer stays here; the wave scrolls to him
+const FACE_H = 185;                // px from crest line down to trough line
+const PX_PER_YD = 12;              // pixels of travel per yard surfed
+const CREST_BASE = 168;            // crest line height at x=0
+const CREST_SLOPE = 0.05;          // the wave runs diagonally down-screen
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+
+// ---------- Balance (edit numbers to tune) ----------
+const START_SPEED = 240;           // px/s
+const MAX_SPEED   = 470;           // px/s
+const SPEED_STEP  = 8;             // +px/s every 100 yards
+const MOVE_SPEED  = 0.55;          // face-units/s the player can climb/drop
+const SLIDE       = 0.09;          // face-units/s gravity slide toward the trough (out of pocket)
+const POCKET_CENTER = 0.50;        // pocket drift: layered sines around the middle of the face
+const POCKET_AMP1   = 0.26, POCKET_FREQ1 = 0.23;
+const POCKET_AMP2   = 0.13, POCKET_FREQ2 = 0.071;
+const POCKET_HALF   = 0.15;        // half-height of the pocket, in face-units
+const POCKET_PTS    = 10;          // score per second while riding the pocket
+const STYLE_GAIN    = 30;          // style per second in the pocket
+const STYLE_DECAY   = 16;          // style per second out of the pocket
+const TRICK_COST    = 60;          // style needed (and spent) per trick
+const TRICK_POINTS  = 150;
+const TRICK_SPIN_TIME = 0.7;       // seconds of rotation
+const TRICK_SAFE_TIME = 1.1;       // seconds immune to the trough slide after a trick
+const POINTS = { star: 50, shell: 25 };
+const HAZARDS = { jelly: true, shark: true };
+const ITEM_DEF = {
+  star:  { emoji: '⭐', size: 26 },
+  shell: { emoji: '🐚', size: 26 },
+  jelly: { emoji: '🪼', size: 30 },
+  shark: { emoji: '🦈', size: 32 }
+};
+
+// ---------- Game state ----------
+let gameState;                     // 'menu' | 'playing' | 'dead'
+let paused;
+let surfer, items, particles, floaters;
+let distPx, scorePts, pocketPos, speed, scroll, simTime, shake;
+let itemIn, lastHundred, lastCause;
+let upHeld = false, downHeld = false;
+let pointerHeld = false, pointerDir = 0;
+let testMove = null;               // headless-test override for input
+let best = parseInt(localStorage.getItem('surfing_110th_best') || '0', 10);
+
+// ---------- Hub stats (shared with the games hub page) ----------
+const HUB_KEY = 'sensicode99_game_stats';
+let hubPending = 0; // seconds of live play not yet written out
+function hubWrite(bestVal, bestLabel, addSecs) {
+  try {
+    const all = JSON.parse(localStorage.getItem(HUB_KEY) || '{}');
+    const cur = all['surfing-110th-street'] || { best: 0, bestLabel: '', seconds: 0 };
+    if (typeof bestVal === 'number' && bestVal > cur.best) { cur.best = bestVal; cur.bestLabel = bestLabel; }
+    if (addSecs > 0) cur.seconds += addSecs;
+    all['surfing-110th-street'] = cur;
+    localStorage.setItem(HUB_KEY, JSON.stringify(all));
+  } catch (e) { /* storage blocked — the game plays on regardless */ }
+}
+function hubTick(dt) { // call once per frame while a run is live and unpaused
+  hubPending += dt;
+  if (hubPending >= 5) { const w = Math.floor(hubPending); hubPending -= w; hubWrite(null, null, w); }
+}
+function hubFlush() { // call on game over / pause / pagehide so no playtime is lost
+  if (hubPending >= 1) { const w = Math.floor(hubPending); hubPending -= w; hubWrite(null, null, w); }
+}
+if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('pagehide', hubFlush);
+if (best > 0) hubWrite(best, best.toLocaleString('en-US') + ' pts', 0); // seed the hub with any existing best
+
+function pocketPosAt(t) {
+  const p = POCKET_CENTER
+    + POCKET_AMP1 * Math.sin(t * POCKET_FREQ1)
+    + POCKET_AMP2 * Math.sin(t * POCKET_FREQ2 + 1.7);
+  return Math.max(0.08, Math.min(0.92, p));
+}
+function crestY(x) {
+  return CREST_BASE + x * CREST_SLOPE
+    + Math.sin((x + scroll) * 0.012 + simTime * 0.6) * 20
+    + Math.sin((x + scroll) * 0.027 - simTime * 0.35) * 10;
+}
+function faceYAt(x, fp) { return crestY(x) + fp * FACE_H; }
+function distYd() { return Math.floor(distPx / PX_PER_YD); }
+function score() { return Math.floor(scorePts); }
+function inPocket() { return Math.abs(surfer.facePos - pocketPos) <= POCKET_HALF; }
+
+function resetGame() {
+  gameState = 'playing';
+  paused = false;
+  simTime = 0; scroll = 0; distPx = 0; scorePts = 0;
+  speed = START_SPEED; shake = 0;
+  pocketPos = pocketPosAt(0);
+  surfer = { facePos: pocketPos, style: 0, trickActive: false, trickT: 0, tilt: 0 };
+  items = []; particles = []; floaters = [];
+  itemIn = 460;                    // first item arrives with a little breathing room
+  lastHundred = 0; lastCause = null;
+  upHeld = false; downHeld = false; pointerHeld = false;
+  document.getElementById('pauseBtn').textContent = '⏸ Pause';
+  setMsg('Paddle out, find the glowing pocket, and stay in it…');
+  updateHUD();
+}
+
+// ---------- Spawning ----------
+function spawnItem(kind, facePos, x) {
+  if (!kind) {
+    const r = Math.random();
+    kind = r < 0.30 ? 'star' : r < 0.55 ? 'shell' : r < 0.78 ? 'jelly' : 'shark';
+  }
+  items.push({
+    kind,
+    x: (x !== undefined) ? x : W + 50,
+    facePos: (facePos !== undefined) ? facePos : 0.12 + Math.random() * 0.76,
+    phase: Math.random() * Math.PI * 2,
+    gone: false
+  });
+}
+
+// ---------- Tricks ----------
+function doTrick() {
+  if (gameState !== 'playing' || paused) return false;
+  if (surfer.trickActive) return false;
+  if (surfer.style < TRICK_COST) {
+    setMsg('Not enough STYLE — ride the pocket to charge the meter!');
+    return false;
+  }
+  surfer.style -= TRICK_COST;
+  surfer.trickActive = true;
+  surfer.trickT = 0;
+  scorePts += TRICK_POINTS;
+  spray(SURFER_X, faceYAt(SURFER_X, surfer.facePos), 16, '255,255,255');
+  addFloater('🌀 TRICK +' + TRICK_POINTS, SURFER_X, faceYAt(SURFER_X, surfer.facePos) - 44, '#f5c542');
+  setMsg('🌀 Style spent well. The beach approves.');
+  return true;
+}
+
+// ---------- Particles & floaters ----------
+function spray(x, y, n, color) {
+  for (let i = 0; i < n; i++) {
+    particles.push({
+      x: x + (Math.random() - 0.5) * 26, y: y + (Math.random() - 0.5) * 8,
+      vx: -30 - Math.random() * 70, vy: -25 - Math.random() * 55,
+      ttl: 0.45, max: 0.45, r: 2 + Math.random() * 3, color
+    });
+  }
+}
+function sparkle(x, y) {
+  for (let i = 0; i < 6; i++) {
+    const a = Math.random() * Math.PI * 2, sp = 25 + Math.random() * 45;
+    particles.push({
+      x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 15,
+      ttl: 0.35, max: 0.35, r: 2 + Math.random() * 2, color: '245,197,66'
+    });
+  }
+}
+function addFloater(text, x, y, color) { floaters.push({ text, x, y, color, ttl: 1.0 }); }
+
+// ---------- Death ----------
+const DEATH_LINES = {
+  high:  'Over the falls! You climbed too high and the lip threw you right over.',
+  low:   'Too low on the face — the wave rolled right past and left you in the whitewater.',
+  jelly: '🪼 Jellyfish sting. The lifeguards at 110th Street warned you. Twice.',
+  shark: '🦈 A fin crossed the face. You wisely donated the wave to it.'
+};
+function die(cause) {
+  if (gameState !== 'playing') return;
+  gameState = 'dead';
+  lastCause = cause;
+  shake = 8;
+  spray(SURFER_X, faceYAt(SURFER_X, surfer.facePos), 18, '255,255,255');
+  const s = score();
+  if (s > best) {
+    best = s;
+    localStorage.setItem('surfing_110th_best', String(best));
+    hubWrite(best, best.toLocaleString('en-US') + ' pts', 0);
+  }
+  hubFlush();
+  document.getElementById('endText').textContent =
+    DEATH_LINES[cause] + ' Distance: ' + distYd() + ' yd — Score: ' + s + '. ' +
+    'Best score: ' + best + '. The beach isn\'t going anywhere.';
+  document.getElementById('endScreen').classList.remove('hidden');
+  updateHUD();
+}
+
+// ---------- Input direction ----------
+function inputDir() {
+  if (testMove !== null) return testMove;
+  const k = (downHeld ? 1 : 0) - (upHeld ? 1 : 0);
+  if (k !== 0) return k;
+  if (pointerHeld) return pointerDir;
+  return 0;
+}
+function setMove(d) { testMove = d; }
+
+// ---------- Main update ----------
+function update(dt) {
+  if (gameState !== 'playing' || paused) return;
+  simTime += dt;
+  if (shake > 0) shake = Math.max(0, shake - dt * 16);
+
+  pocketPos = pocketPosAt(simTime);
+
+  const dx = speed * dt;
+  distPx += dx;
+  scroll += dx;
+  scorePts += dx / PX_PER_YD;                       // a point a yard, just for riding
+
+  // Speed ramp + distance callouts every 100 yards
+  const hund = Math.floor(distYd() / 100);
+  if (hund > lastHundred) {
+    lastHundred = hund;
+    speed = Math.min(MAX_SPEED, START_SPEED + hund * SPEED_STEP);
+    addFloater((hund * 100) + ' yd — picking up!', W / 2, 108, '#ffffff');
+    setMsg('🏖️ ' + (hund * 100) + ' yards down the beach. The wave is picking up…');
+  }
+
+  // Movement on the face
+  const dir = inputDir();
+  surfer.tilt = dir * 0.16;
+  const safe = surfer.trickActive && surfer.trickT < TRICK_SAFE_TIME;
+  const slide = (!inPocket() && !safe) ? SLIDE : 0;
+  surfer.facePos += (dir * MOVE_SPEED + slide) * dt;
+
+  // Trick timer
+  if (surfer.trickActive) {
+    surfer.trickT += dt;
+    if (surfer.trickT >= TRICK_SAFE_TIME) surfer.trickActive = false;
+  }
+
+  // Pocket: score fast, charge style. Out of it: style leaks away.
+  if (inPocket()) {
+    surfer.style = Math.min(100, surfer.style + STYLE_GAIN * dt);
+    scorePts += POCKET_PTS * dt;
+    if (Math.random() < 0.35) {
+      particles.push({
+        x: SURFER_X - 16, y: faceYAt(SURFER_X, surfer.facePos) + 8,
+        vx: -60 - Math.random() * 50, vy: -10 - Math.random() * 25,
+        ttl: 0.3, max: 0.3, r: 2 + Math.random() * 2, color: '255,255,255'
+      });
+    }
+  } else {
+    surfer.style = Math.max(0, surfer.style - STYLE_DECAY * dt);
+  }
+
+  // The two classic wipeouts
+  if (surfer.facePos <= 0) { die('high'); return; }
+  if (surfer.facePos >= 1) { die('low'); return; }
+
+  // Items & hazards ride the face toward the surfer
+  itemIn -= dx;
+  if (itemIn <= 0) {
+    spawnItem();
+    itemIn = 300 + Math.random() * 380;
+  }
+  for (const it of items) {
+    it.x -= dx;
+    if (!it.gone &&
+        Math.abs(it.x - SURFER_X) < 30 &&
+        Math.abs(it.facePos - surfer.facePos) < 0.11) {
+      if (HAZARDS[it.kind]) { die(it.kind); return; }
+      it.gone = true;
+      scorePts += POINTS[it.kind];
+      sparkle(it.x, faceYAt(it.x, it.facePos));
+      addFloater('+' + POINTS[it.kind], it.x, faceYAt(it.x, it.facePos) - 18, '#f5c542');
+    }
+  }
+  items = items.filter(it => !it.gone && it.x > -50);
+
+  // Particles & floaters
+  for (const p of particles) { p.x += p.vx * dt; p.y += p.vy * dt; p.ttl -= dt; }
+  particles = particles.filter(p => p.ttl > 0);
+  for (const f of floaters) { f.y -= 26 * dt; f.ttl -= dt; }
+  floaters = floaters.filter(f => f.ttl > 0);
+
+  updateHUD();
+}
+
+// ---------- Background beach (pre-generated, deterministic) ----------
+function mulberry(seed) {
+  return function () {
+    seed |= 0; seed = (seed + 0x6D2B79F5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const BEACH_W = 1600;
+const BEACH_ITEMS = [
+  { type: 'sign',  x: 150 },
+  { type: 'grass', x: 360 },
+  { type: 'stand', x: 570 },
+  { type: 'grass', x: 790 },
+  { type: 'house', x: 1010 },
+  { type: 'grass', x: 1260 },
+  { type: 'grass', x: 1450 }
+];
+// Foam streaks that ride the face
+const STREAKS = (() => {
+  const rnd = mulberry(42);
+  const arr = [];
+  for (let i = 0; i < 26; i++) {
+    arr.push({ x: rnd() * (W + 240), f: 0.15 + rnd() * 0.7, len: 14 + rnd() * 22 });
+  }
+  return arr;
+})();
+
+function scrollFar() { return scroll * 0.12; }
+function duneY(x) {
+  const sf = scrollFar();
+  return 128 - 6 * Math.sin((x + sf) * 0.010) - 4 * Math.sin((x + sf) * 0.023 + 2);
+}
+const SIL = 'rgba(43,54,72,0.88)';
+
+function drawSign(sx, base) {
+  ctx.fillStyle = SIL;
+  ctx.fillRect(sx - 52, base - 30, 5, 30);
+  ctx.fillRect(sx + 47, base - 30, 5, 30);
+  ctx.fillRect(sx - 78, base - 60, 156, 32);
+  ctx.fillStyle = '#f6ecd2';
+  ctx.font = 'bold 13px Verdana'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText("NUN'S BEACH", sx, base - 51);
+  ctx.font = '10px Verdana';
+  ctx.fillText('· 110TH ST ·', sx, base - 37);
+}
+function drawStand(sx, base) {
+  ctx.strokeStyle = SIL; ctx.lineWidth = 5; ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(sx - 17, base); ctx.lineTo(sx - 6, base - 34);
+  ctx.moveTo(sx + 17, base); ctx.lineTo(sx + 6, base - 34);
+  ctx.moveTo(sx - 13, base - 16); ctx.lineTo(sx + 13, base - 16);
+  ctx.stroke();
+  ctx.fillStyle = SIL;
+  ctx.fillRect(sx - 21, base - 41, 42, 7);          // platform
+  ctx.fillRect(sx + 13, base - 59, 4, 18);          // back post
+  ctx.beginPath();                                  // little roof
+  ctx.moveTo(sx - 25, base - 59); ctx.lineTo(sx + 25, base - 59); ctx.lineTo(sx, base - 71);
+  ctx.closePath(); ctx.fill();
+}
+function drawHouse(sx, base) {
+  // The sisters' retreat house on the dune — kept small and quiet in the skyline.
+  ctx.fillStyle = SIL;
+  ctx.fillRect(sx - 70, base - 40, 140, 40);        // main body
+  ctx.beginPath();                                  // pitched roof
+  ctx.moveTo(sx - 79, base - 40); ctx.lineTo(sx + 79, base - 40); ctx.lineTo(sx, base - 63);
+  ctx.closePath(); ctx.fill();
+  ctx.fillRect(sx - 11, base - 80, 22, 42);         // tower
+  ctx.beginPath();                                  // tower cap
+  ctx.moveTo(sx - 16, base - 80); ctx.lineTo(sx + 16, base - 80); ctx.lineTo(sx, base - 90);
+  ctx.closePath(); ctx.fill();
+  ctx.fillRect(sx - 1, base - 103, 2, 13);          // the tiny cross
+  ctx.fillRect(sx - 4, base - 99, 8, 2);
+  ctx.fillStyle = 'rgba(246,236,210,0.75)';         // a few lit windows
+  ctx.fillRect(sx - 52, base - 28, 8, 11);
+  ctx.fillRect(sx - 24, base - 28, 8, 11);
+  ctx.fillRect(sx + 30, base - 28, 8, 11);
+  ctx.fillRect(sx - 4, base - 66, 7, 9);
+}
+function drawGrass(sx, base) {
+  ctx.strokeStyle = 'rgba(90,110,70,0.8)'; ctx.lineWidth = 2; ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(sx, base); ctx.lineTo(sx - 4, base - 11);
+  ctx.moveTo(sx + 3, base); ctx.lineTo(sx + 4, base - 13);
+  ctx.moveTo(sx + 6, base); ctx.lineTo(sx + 10, base - 9);
+  ctx.stroke();
+}
+function drawBeach() {
+  // Sand band along the dune line
+  ctx.beginPath();
+  ctx.moveTo(0, duneY(0));
+  for (let x = 16; x <= W; x += 16) ctx.lineTo(x, duneY(x));
+  ctx.lineTo(W, 178); ctx.lineTo(0, 178);
+  ctx.closePath();
+  ctx.fillStyle = '#e8d09c'; ctx.fill();
+  // Silhouettes on the dune, drifting by very slowly (parallax)
+  const sf = scrollFar();
+  for (const o of BEACH_ITEMS) {
+    let sx = (o.x - sf) % BEACH_W;
+    if (sx < 0) sx += BEACH_W;
+    sx -= 200;
+    if (sx < -220 || sx > W + 80) continue;
+    const base = duneY(sx);
+    if (o.type === 'sign') drawSign(sx, base);
+    else if (o.type === 'stand') drawStand(sx, base);
+    else if (o.type === 'house') drawHouse(sx, base);
+    else drawGrass(sx, base);
+  }
+}
+
+// ---------- Rendering ----------
+function draw() {
+  ctx.save();
+  if (shake > 0) ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
+
+  // Sky
+  const sky = ctx.createLinearGradient(0, 0, 0, 210);
+  sky.addColorStop(0, '#a5ddf5');
+  sky.addColorStop(1, '#e8fbff');
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, W, H);
+  // Sun
+  ctx.beginPath(); ctx.arc(678, 48, 44, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(255,240,170,0.25)'; ctx.fill();
+  ctx.beginPath(); ctx.arc(678, 48, 27, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(255,240,170,0.95)'; ctx.fill();
+
+  // The beach behind the break
+  drawBeach();
+
+  // The flats below the trough
+  ctx.beginPath();
+  ctx.moveTo(0, crestY(0) + FACE_H);
+  for (let x = 16; x <= W; x += 16) ctx.lineTo(x, crestY(x) + FACE_H);
+  ctx.lineTo(W, H); ctx.lineTo(0, H);
+  ctx.closePath();
+  ctx.fillStyle = '#a8dde6'; ctx.fill();
+
+  // The wave face
+  const face = ctx.createLinearGradient(0, 130, 0, 420);
+  face.addColorStop(0, '#17707f');
+  face.addColorStop(0.45, '#2b9db0');
+  face.addColorStop(1, '#6fd3d9');
+  ctx.beginPath();
+  ctx.moveTo(0, crestY(0));
+  for (let x = 16; x <= W; x += 16) ctx.lineTo(x, crestY(x));
+  for (let x = W; x >= 0; x -= 16) ctx.lineTo(x, crestY(x) + FACE_H);
+  ctx.closePath();
+  ctx.fillStyle = face; ctx.fill();
+
+  // The pocket — a glowing band on the face
+  const pTop = pocketPos - POCKET_HALF, pBot = pocketPos + POCKET_HALF;
+  ctx.beginPath();
+  ctx.moveTo(0, crestY(0) + pTop * FACE_H);
+  for (let x = 16; x <= W; x += 16) ctx.lineTo(x, crestY(x) + pTop * FACE_H);
+  for (let x = W; x >= 0; x -= 16) ctx.lineTo(x, crestY(x) + pBot * FACE_H);
+  ctx.closePath();
+  ctx.fillStyle = 'rgba(245,197,66,' + (0.24 + 0.08 * Math.sin(simTime * 4)) + ')';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(245,197,66,0.75)'; ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(0, crestY(0) + pTop * FACE_H);
+  for (let x = 16; x <= W; x += 16) ctx.lineTo(x, crestY(x) + pTop * FACE_H);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(0, crestY(0) + pBot * FACE_H);
+  for (let x = 16; x <= W; x += 16) ctx.lineTo(x, crestY(x) + pBot * FACE_H);
+  ctx.stroke();
+
+  // Foam streaks riding the face
+  ctx.strokeStyle = 'rgba(255,255,255,0.28)'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+  for (const s of STREAKS) {
+    let sx = (s.x - scroll) % (W + 240);
+    if (sx < 0) sx += (W + 240);
+    sx -= 120;
+    if (sx < -40 || sx > W + 40) continue;
+    const sy = faceYAt(sx, s.f);
+    ctx.beginPath();
+    ctx.moveTo(sx, sy); ctx.lineTo(sx - s.len, sy + s.len * 0.35);
+    ctx.stroke();
+  }
+
+  // Crest foam
+  ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(0, crestY(0));
+  for (let x = 16; x <= W; x += 16) ctx.lineTo(x, crestY(x));
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(0, crestY(0) + 8);
+  for (let x = 16; x <= W; x += 16) ctx.lineTo(x, crestY(x) + 8);
+  ctx.stroke();
+  // Trough foam line
+  ctx.strokeStyle = 'rgba(255,255,255,0.5)';
+  ctx.beginPath();
+  ctx.moveTo(0, crestY(0) + FACE_H);
+  for (let x = 16; x <= W; x += 16) ctx.lineTo(x, crestY(x) + FACE_H);
+  ctx.stroke();
+
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+
+  // Items & hazards on the face
+  for (const it of items) {
+    const def = ITEM_DEF[it.kind];
+    ctx.font = def.size + 'px serif';
+    ctx.fillText(def.emoji, it.x, faceYAt(it.x, it.facePos) + Math.sin(simTime * 3 + it.phase) * 3);
+  }
+
+  // Particles
+  for (const p of particles) {
+    ctx.globalAlpha = Math.max(0, p.ttl / p.max) * 0.85;
+    ctx.fillStyle = 'rgb(' + p.color + ')';
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+
+  // The surfer
+  const sy = faceYAt(SURFER_X, surfer.facePos);
+  ctx.beginPath();
+  ctx.ellipse(SURFER_X, sy + 16, 30, 6, 0, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(255,255,255,0.5)'; ctx.fill();
+  ctx.save();
+  ctx.translate(SURFER_X, sy);
+  if (surfer.trickActive && surfer.trickT < TRICK_SPIN_TIME) {
+    ctx.rotate((surfer.trickT / TRICK_SPIN_TIME) * Math.PI * 2);
+  } else {
+    ctx.rotate(surfer.tilt || 0);
+  }
+  ctx.font = '46px serif';
+  ctx.fillText('🏄', 0, 0);
+  ctx.restore();
+
+  // Position gauge on the right edge: gold zone = pocket, white dot = you
+  const gX = W - 16, gTop = crestY(SURFER_X), gBot = gTop + FACE_H;
+  ctx.fillStyle = 'rgba(10,30,40,0.45)';
+  ctx.fillRect(gX - 5, gTop, 10, FACE_H);
+  ctx.fillStyle = 'rgba(245,197,66,0.9)';
+  ctx.fillRect(gX - 5, gTop + pTop * FACE_H, 10, (pBot - pTop) * FACE_H);
+  ctx.beginPath();
+  ctx.arc(gX, gTop + surfer.facePos * FACE_H, 5, 0, Math.PI * 2);
+  ctx.fillStyle = '#ffffff'; ctx.fill();
+  ctx.strokeStyle = '#0a161c'; ctx.lineWidth = 1.5; ctx.stroke();
+  ctx.font = '8px Verdana'; ctx.fillStyle = 'rgba(255,255,255,0.85)';
+  ctx.fillText('POCKET', gX, gTop - 8);
+
+  // Floaters
+  ctx.font = 'bold 14px Verdana';
+  for (const f of floaters) {
+    ctx.globalAlpha = Math.min(1, f.ttl);
+    ctx.fillStyle = f.color;
+    ctx.fillText(f.text, f.x, f.y);
+  }
+  ctx.globalAlpha = 1;
+
+  ctx.restore();
+}
+
+// ---------- HUD ----------
+const hudCache = {};
+function setText(id, val) {
+  if (hudCache[id] !== val) { hudCache[id] = val; document.getElementById(id).textContent = val; }
+}
+function updateHUD() {
+  setText('distTxt', distYd() + ' yd');
+  setText('scoreTxt', String(score()));
+  setText('styleTxt', Math.round(surfer.style) + '%');
+  setText('bestTxt', String(best));
+}
+function setMsg(t) { document.getElementById('msg').textContent = t; }
+
+// ---------- Input ----------
+function setPointerDir(ev) {
+  const rect = canvas.getBoundingClientRect();
+  const y = (ev.clientY - rect.top) * (H / rect.height);
+  pointerDir = y < H / 2 ? -1 : 1;
+}
+canvas.addEventListener('pointerdown', ev => {
+  if (gameState !== 'playing') return;
+  ev.preventDefault();
+  pointerHeld = true;
+  setPointerDir(ev);
+});
+canvas.addEventListener('pointermove', ev => { if (pointerHeld) setPointerDir(ev); });
+canvas.addEventListener('pointerup', () => { pointerHeld = false; });
+canvas.addEventListener('pointercancel', () => { pointerHeld = false; });
+canvas.addEventListener('touchstart', ev => {
+  if (gameState !== 'playing') return;
+  ev.preventDefault();
+  pointerHeld = true;
+  setPointerDir(ev.touches[0]);
+}, { passive: false });
+canvas.addEventListener('touchmove', ev => {
+  if (!pointerHeld) return;
+  ev.preventDefault();
+  setPointerDir(ev.touches[0]);
+}, { passive: false });
+canvas.addEventListener('touchend', () => { pointerHeld = false; });
+
+document.addEventListener('keydown', ev => {
+  if (ev.code === 'ArrowUp' || ev.code === 'KeyW') {
+    ev.preventDefault(); upHeld = true;
+  } else if (ev.code === 'ArrowDown' || ev.code === 'KeyS') {
+    ev.preventDefault(); downHeld = true;
+  } else if (ev.code === 'Space') {
+    ev.preventDefault();
+    if (gameState === 'playing') doTrick();
+    else if (gameState === 'menu') startFromMenu();
+    else if (gameState === 'dead') restart();
+  } else if (ev.code === 'KeyP') {
+    togglePause();
+  } else if (ev.code === 'Enter') {
+    if (gameState === 'menu') startFromMenu();
+    else if (gameState === 'dead') restart();
+  }
+});
+document.addEventListener('keyup', ev => {
+  if (ev.code === 'ArrowUp' || ev.code === 'KeyW') upHeld = false;
+  else if (ev.code === 'ArrowDown' || ev.code === 'KeyS') downHeld = false;
+});
+
+function togglePause() {
+  if (gameState !== 'playing') return;
+  paused = !paused;
+  hubFlush();
+  document.getElementById('pauseBtn').textContent = paused ? '▶ Resume' : '⏸ Pause';
+  setMsg(paused ? 'Paused. The wave waits. It\'s good at that.' : 'Back on the face!');
+}
+document.getElementById('pauseBtn').onclick = togglePause;
+document.getElementById('trickBtn').onclick = () => { doTrick(); };
+
+function startFromMenu() {
+  document.getElementById('startScreen').classList.add('hidden');
+  resetGame();
+}
+function restart() {
+  document.getElementById('endScreen').classList.add('hidden');
+  resetGame();
+}
+document.getElementById('startBtn').onclick = startFromMenu;
+document.getElementById('againBtn').onclick = restart;
+if (best > 0) {
+  document.getElementById('bestLine').textContent = 'Your best score so far: ' + best + '.';
+}
+
+// ---------- Main loop ----------
+let lastTs = 0;
+function frame(ts) {
+  const dt = Math.min(0.05, (ts - lastTs) / 1000 || 0);
+  lastTs = ts;
+  if (gameState === 'playing' && !paused) { update(dt); hubTick(dt); }
+  draw();
+  requestAnimationFrame(frame);
+}
+// Pre-start idle state so the beach renders behind the start overlay
+gameState = 'menu'; paused = false;
+simTime = 0; scroll = 0; distPx = 0; scorePts = 0;
+speed = START_SPEED; shake = 0; pocketPos = pocketPosAt(0);
+surfer = { facePos: pocketPos, style: 0, trickActive: false, trickT: 0, tilt: 0 };
+items = []; particles = []; floaters = [];
+itemIn = 460; lastHundred = 0; lastCause = null;
+updateHUD();
+requestAnimationFrame(frame);
+
+// Test hooks (harmless in the browser; used by the headless verifier)
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = {
+    W, H, SURFER_X, FACE_H, PX_PER_YD,
+    START_SPEED, MAX_SPEED, MOVE_SPEED, SLIDE,
+    POCKET_HALF, POCKET_PTS, STYLE_GAIN, STYLE_DECAY,
+    TRICK_COST, TRICK_POINTS, TRICK_SPIN_TIME, TRICK_SAFE_TIME,
+    POINTS, HAZARDS, ITEM_DEF,
+    pocketPosAt, crestY, faceYAt, distYd, score, inPocket,
+    resetGame, update, doTrick, spawnItem, setMove, die,
+    get state() {
+      return {
+        gameState, paused, surfer, items, scorePts, pocketPos,
+        speed, distPx, best, lastCause, inPocket: inPocket()
+      };
+    }
+  };
+}
+</script>
+</body>
+</html>

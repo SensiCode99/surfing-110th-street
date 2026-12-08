@@ -1,0 +1,29 @@
+# 🏄 Surfing at 110th Street
+
+An original wave-balance arcade game set at **Nun's Beach in Stone Harbor, New Jersey** — the surf beach at 110th Street, and a beach locals are proud to call one of the cleanest in the world.
+
+The beach takes its name from the sisters' retreat house overlooking it — Villa Maria by the Sea, the nunnery and retreat house on the dune at 110th Street. You'll spot its silhouette (tiny cross and all) on the dune line in the game.
+
+## The game
+
+A big, clean wave is peeling down the beach, and it has exactly one sweet spot: **the pocket**. Ride the face, keep yourself in the glowing pocket as it drifts up and down, charge your STYLE meter, and spend it on tricks. Stray too high and you go over the falls; sag too low and the wave rolls right past you. Stars and shells are points. Jellyfish and shark fins are the end of the ride.
+
+## How to play
+
+- **Ride the face:** ↑ / ↓ or W / S. On touch screens, hold the upper half of the screen to climb and the lower half to drop.
+- **Stay in the pocket:** the gold band on the wave face (and the gauge on the right edge) shows the sweet spot. Riding it scores fast and charges STYLE.
+- **Tricks:** press **Space** or the **TRICK** button with at least 60% STYLE to throw a trick worth +150 points — and a moment of immunity from the slide toward the trough.
+- **Pickups:** ⭐ +50, 🐚 +25.
+- **Hazards:** 🪼 jellyfish and 🦈 shark fins wipe you out on contact.
+- **Score** is one point per yard surfed, plus pocket, pickup, and trick points. The wave speeds up every 100 yards. Your best score is saved.
+- **Pause:** P or the Pause button.
+
+## Tech
+
+One self-contained `index.html` — vanilla JavaScript and canvas, zero external assets, all art drawn with emoji and canvas shapes. No build step, no dependencies, works offline. Just open the file in a browser.
+
+Play it on the games hub: https://games.sensicode99.com
+
+## License
+
+MIT — see [LICENSE](LICENSE). Copyright (c) 2026 SensiCode99.
