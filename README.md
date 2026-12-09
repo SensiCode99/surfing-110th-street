@@ -18,6 +18,17 @@ A big, clean wave is peeling down the beach, and it has exactly one sweet spot: 
 - **Score** is one point per yard surfed, plus pocket, pickup, and trick points. The wave speeds up every 100 yards. Your best score is saved.
 - **Pause:** P or the Pause button.
 
+## Controls
+
+| Action | Desktop | Mobile |
+|---|---|---|
+| Move up / down the wave | Hold ↑ / W or ↓ / S | Press and hold the top or bottom half of the screen |
+| Trick | SPACE, or the 🌀 Trick button | 🌀 Trick button |
+| At the ride-end choice | SPACE paddles back out (or click the buttons) | Tap PADDLE BACK OUT / HEAD IN |
+| Start / restart | Enter or SPACE | Tap the button |
+| Pause | P | Pause button |
+| Mute | M | 🔊 button |
+
 ## Tech
 
 One self-contained `index.html` — vanilla JavaScript and canvas, zero external assets, all art drawn with emoji and canvas shapes. No build step, no dependencies, works offline. Just open the file in a browser.
