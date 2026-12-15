@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="400" viewBox="0 0 1280 400" role="img" aria-label="Surfing at 110th Street">
+<defs><linearGradient id="banner-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#151b2c"/><stop offset="1" stop-color="#0b0f17"/></linearGradient><linearGradient id="banner-fade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0b0f17"/><stop offset="1" stop-color="#0b0f17" stop-opacity="0"/></linearGradient></defs>
+<rect width="1280" height="400" fill="url(#banner-bg)"/>
+<svg x="672" y="0" width="608" height="400" viewBox="0 0 340 230" preserveAspectRatio="xMidYMid slice">
+<defs>
+<linearGradient id="s110-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2fa8e8"/><stop offset=".6" stop-color="#7fd4f2"/><stop offset="1" stop-color="#c9f2f7"/></linearGradient>
+<radialGradient id="s110-sun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fffbe0"/><stop offset=".65" stop-color="#ffd93d"/><stop offset="1" stop-color="#ffb52e"/></radialGradient>
+<linearGradient id="s110-wave" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#3fe0d4"/><stop offset=".5" stop-color="#0aa8c4"/><stop offset="1" stop-color="#066a9e"/></linearGradient>
+<linearGradient id="s110-sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#25c4d8"/><stop offset="1" stop-color="#075e8c"/></linearGradient>
+<radialGradient id="s110-jelly" cx=".45" cy=".3" r=".75"><stop offset="0" stop-color="#ffe3f2" stop-opacity=".95"/><stop offset=".6" stop-color="#ff9ecf" stop-opacity=".75"/><stop offset="1" stop-color="#c65df0" stop-opacity=".55"/></radialGradient>
+</defs>
+<rect width="340" height="230" fill="url(#s110-sky)"/>
+<g stroke="#ffd93d" stroke-width="5" stroke-linecap="round" opacity=".9">
+<path d="M46 6v10M14 18l8 7M78 18l-8 7M6 48h11M86 48H75"/>
+</g>
+<circle cx="46" cy="46" r="26" fill="url(#s110-sun)" stroke="#c97a00" stroke-width="3.5"/>
+<g fill="#ffffff" stroke="#bfe6f2" stroke-width="3">
+<path d="M118 34q4-14 22-13 6-12 22-9 14 2 16 13 14 0 16 11-2 10-18 10h-44q-16-2-14-12Z"/>
+<path d="M262 22q3-10 16-10 5-9 17-7 11 2 12 10 11 0 12 8-1 8-14 8h-32q-12-1-11-9Z"/>
+</g>
+<g fill="none" stroke="#1d4a66" stroke-width="3" stroke-linecap="round">
+<path d="M210 52q7-7 14 0 7-7 14 0M246 68q6-6 12 0 6-6 12 0"/>
+</g>
+<!-- shore: dunes and the big retreat house -->
+<path d="M0 128q60-20 128-12 40 4 66 16H0z" fill="#f2d492"/>
+<g fill="none" stroke="#7a9a4a" stroke-width="4" stroke-linecap="round">
+<path d="M14 122q0-12-6-18M20 122q2-13 9-19M150 122q0-11-6-17M157 122q3-12 10-17"/>
+</g>
+<g stroke="#33506b" stroke-width="3.2" stroke-linejoin="round">
+<path d="M52 118V82h76v36z" fill="#fdf6e8"/>
+<path d="M46 84l44-24 44 24z" fill="#8a4a3a"/>
+<path d="M80 62V46h20v16z" fill="#fdf6e8"/>
+<path d="M76 48l14-12 14 12z" fill="#6b3527"/>
+<path d="M52 100h76" fill="none"/>
+<g fill="#33586b"><path d="M60 88h9v10h-9zm18 0h9v10h-9zm18 0h9v10h-9zm18 0h9v10h-9zm-54 17h9v10h-9zm54 0h9v10h-9zm26-56h8v9h-8z"/></g>
+<path d="M84 118v-15q0-6 6-6t6 6v15z" fill="#5a3820"/>
+<g stroke="#c9b48a" stroke-width="3"><path d="M58 118v-14M70 118v-14M110 118v-14M122 118v-14"/></g>
+</g>
+<!-- open sea -->
+<path d="M0 132q90-10 180-4 90 6 160-2v104H0z" fill="url(#s110-sea)"/>
+<g fill="none" stroke="#a8ecf5" stroke-width="3.5" stroke-linecap="round" opacity=".85">
+<path d="M14 150q18-7 36 0M286 146q20-7 40 0M236 160q16-6 32 0"/>
+</g>
+<!-- the clean peeling wave, face to camera -->
+<g stroke="#043e63" stroke-width="4.5" stroke-linejoin="round">
+<path d="M18 230q-8-62 30-102 34-36 92-40 66-5 108 26 34 25 38 62 2 28-10 54z" fill="url(#s110-wave)"/>
+<path d="M62 230q-4-54 28-90 30-34 78-38 54-5 90 20 28 20 32 52 2 30-8 56z" fill="#0d94bc" opacity=".65" stroke="none"/>
+</g>
+<g fill="none" stroke-linecap="round">
+<path d="M66 150q36-38 92-42" stroke="#8ff5e8" stroke-width="7" opacity=".9"/>
+<path d="M92 178q30-34 80-40" stroke="#5fe0dc" stroke-width="6" opacity=".75"/>
+<path d="M60 196q14-30 40-48M236 140q18 18 22 44" stroke="#066a9e" stroke-width="5" opacity=".6"/>
+<path d="M120 116q-8 20-8 40M168 108q-4 18-2 34" stroke="#066a9e" stroke-width="4" opacity=".45"/>
+</g>
+<!-- feathering crest, peeling right -->
+<g fill="#f4fffc" stroke="#043e63" stroke-width="4" stroke-linejoin="round">
+<path d="M40 136q-8-20 10-30 4 10 14 10-2-16 12-22 6 10 16 10 0-16 16-20 6 10 16 10 4-14 20-16 6 10 16 10 6-12 20-12 6 10 16 10 8-10 20-8 4 10 14 12 10-8 20-4 8 6 4 18-16 8-34 2-60-16-116-8-38 6-64 34Z"/>
+<path d="M238 108q30 4 44 26 10 16 4 36-14 0-20-12-2 16-18 16-12 0-14-14-10 8-20 2-8-8-2-18-12 2-16-8-3-12 10-16 8-10 32-12Z"/>
+</g>
+<g fill="#ffffff"><circle cx="302" cy="128" r="5"/><circle cx="316" cy="152" r="4"/><circle cx="292" cy="100" r="3.6"/><circle cx="30" cy="112" r="4"/></g>
+<!-- carve spray fan -->
+<g fill="#ffffff">
+<path d="M150 196q-46 2-76-24 22 4 32-4-8 12-4 20-6-18 2-32 8 16 20 20-2-14 6-24 6 18 18 24 0-12 10-18 2 20 16 28z"/>
+<circle cx="62" cy="142" r="4.5"/><circle cx="88" cy="128" r="3.6"/><circle cx="116" cy="136" r="3"/><circle cx="46" cy="164" r="3.4"/>
+</g>
+<!-- hero surfer carving the pocket -->
+<g stroke="#1d1430" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round">
+<path d="M112 212q38-16 92-22 14-2 16 6-40 16-94 22-14 2-14-6Z" fill="#e83e8c" transform="rotate(-6 166 204)"/>
+<path d="M132 206q34-10 68-14" fill="none" stroke="#ffd93d" stroke-width="5"/>
+<!-- bent legs, knees driving -->
+<path d="M168 156q-26 4-32 22l8 18M190 158q14 12 8 28l-4 12" fill="none" stroke="#8a5636" stroke-width="12"/>
+<path d="M136 198h18M186 200h18" fill="none" stroke-width="5.5"/>
+<path d="M150 132h48l6 28-22 7-9-16-8 16-21-7z" fill="#173a5e"/>
+<path d="M152 134q-8-36 8-52l32-4q15 18 10 56z" fill="#0da3a8"/>
+<path d="M154 108q24 9 48 1l2 12q-26 8-52-1z" fill="#ffd93d" stroke="none"/>
+<!-- leading arm reaching down the line, trailing arm high -->
+<path d="M196 92q28-4 40 14" fill="none" stroke="#8a5636" stroke-width="11"/>
+<path d="M160 92q-26-14-30-38" fill="none" stroke="#8a5636" stroke-width="11"/>
+<circle cx="240" cy="110" r="7" fill="#8a5636"/><circle cx="128" cy="50" r="7" fill="#8a5636"/>
+<circle cx="180" cy="66" r="19" fill="#a06a42"/>
+<path d="M161 64q-3-24 19-26 20-1 19 21-9-11-20-10-11 1-18 15Z" fill="#1d1208"/>
+<circle cx="162" cy="40" r="10" fill="#1d1208"/>
+<path d="M160 52q20-7 39 1l0 7q-19-7-39 0z" fill="#e83e8c"/>
+<circle cx="177" cy="68" r="3.2" fill="#1d1430" stroke="none"/><circle cx="193" cy="67" r="3.2" fill="#1d1430" stroke="none"/>
+<path d="M170 59q7-4 13-1M187 57q7-3 12 1" fill="none" stroke-width="3.2"/>
+<path d="M176 78q9 9 20 2-1 10-11 10t-9-12Z" fill="#fff"/>
+<ellipse cx="167" cy="77" rx="6" ry="4" fill="#e88a6a" stroke="none" opacity=".85"/>
+</g>
+<!-- jellyfish drifting in the clear foreground -->
+<g stroke="#5e2a8c" stroke-width="3.2" stroke-linecap="round">
+<g fill="none" stroke="#c65df0" stroke-width="4" opacity=".8">
+<path d="M292 200q-6 12 2 22M306 202q6 12-2 24M320 200q-5 11 2 20"/>
+<path d="M28 206q-5 9 1 17M40 208q5 9-1 18"/>
+</g>
+<path d="M276 202q-4-30 30-32 32 2 28 32-10 6-18-2-6 8-16 2-8 6-24 0Z" fill="url(#s110-jelly)"/>
+<path d="M288 196q0-16 18-18" fill="none" stroke="#fff" stroke-width="5" opacity=".85"/>
+<circle cx="298" cy="192" r="3" fill="#3a1454" stroke="none"/><circle cx="314" cy="192" r="3" fill="#3a1454" stroke="none"/>
+<path d="M300 199q6 4 12 0" fill="none" stroke-width="2.6"/>
+<path d="M12 208q-3-22 22-24 23 2 20 24-8 4-14-2-4 6-12 2-6 4-16 0Z" fill="url(#s110-jelly)"/>
+<circle cx="28" cy="200" r="2.4" fill="#3a1454" stroke="none"/><circle cx="40" cy="200" r="2.4" fill="#3a1454" stroke="none"/>
+</g>
+<g fill="#ffffff"><path d="M252 66l2 7 7 2-7 2-2 7-2-7-7-2 7-2zM96 62l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/><circle cx="256" cy="196" r="3.4"/><circle cx="222" cy="214" r="3"/></g>
+</svg>
+<rect x="620" width="150" height="400" fill="url(#banner-fade)"/>
+<rect x="64" y="58" width="46" height="6" rx="3" fill="#7de3ff"/>
+<text x="64" y="96" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="19" font-weight="700" letter-spacing="5" fill="#7de3ff">SENSICODE99 GAMES</text>
+<text x="64" y="172" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="72" font-weight="800" fill="#f4f6fb" letter-spacing="-1">Surfing at</text><text x="64" y="246" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="72" font-weight="800" fill="#f4f6fb" letter-spacing="-1">110th Street</text>
+<text x="64" y="322" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="24" fill="#9fb0c7">Nun&#x27;s Beach, Stone Harbor</text>
+<text x="64" y="362" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="15" font-weight="600" letter-spacing="1.5" fill="#5f7089">FREE IN YOUR BROWSER · MOBILE READY · OPEN SOURCE</text>
+</svg>
