@@ -2,11 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
 <title>Surfing at 110th Street — Nun's Beach, Stone Harbor NJ</title>
-<link rel="icon" type="image/x-icon" href="favicon.ico">
-<link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="apple-touch-icon" href="og.png">
 <link rel="canonical" href="https://games.sensicode99.com/surfing-110th-street/">
 <meta name="description" content="Surfing at 110th Street: a free browser wave-balance game at Nun's Beach, Stone Harbor NJ. Stay in the pocket, throw tricks, and mind the jellyfish. No downloads, no sign-ups.">
 <script type="application/ld+json">
@@ -164,6 +163,7 @@
         <div class="line">"Ride the face: <b>↑ / ↓</b> keys — or hold the <b>top / bottom half</b> of the screen."</div>
         <div class="line">"Pocket time charges your <b>STYLE</b>. Full meter? <b>SPACE</b> throws a trick — <b>+150</b>."</div>
         <div class="line">"Stars ⭐ and shells 🐚: grab 'em. Jellyfish 🪼 and fins 🦈: hard no."</div>
+        <div class="line">"Long ride? Past <b>300 yards</b> the jetty rocks 🪨 sit <b>low</b> on the face — stay high. Past <b>600</b>, dolphins 🐬 cruise by: <b>+100</b> if you meet one."</div>
         <div class="line">"Too high, you go over the falls. Too low, the wave leaves without you. Ready?"</div>
       </div>
       <button class="bigbtn" id="startBtn">🏄 PADDLE OUT</button>
@@ -191,7 +191,7 @@
   </div>
 
   <div id="msg"></div>
-  <div id="hint">↑ / ↓ or W / S = ride the face · hold upper/lower half on touch · Space = trick · P = pause · The pocket is the whole game.</div>
+  <div id="hint">↑ / ↓ or W / S = ride the face · hold upper/lower half on touch · Space = trick · P = pause · 🪨 jetty rocks past 300 yd sit low · 🐬 dolphins past 600 yd are +100 · The pocket is the whole game.</div>
 </div>
 
 <script>
@@ -230,14 +230,19 @@ const TRICK_COST    = 60;          // style needed (and spent) per trick
 const TRICK_POINTS  = 150;
 const TRICK_SPIN_TIME = 0.7;       // seconds of rotation
 const TRICK_SAFE_TIME = 1.1;       // seconds immune to the trough slide after a trick
-const POINTS = { star: 50, shell: 25 };
-const HAZARDS = { jelly: true, shark: true };
+const POINTS = { star: 50, shell: 25, dolphin: 100 };
+const HAZARDS = { jelly: true, shark: true, rock: true };
 const ITEM_DEF = {
   star:  { emoji: '⭐', size: 26 },
   shell: { emoji: '🐚', size: 26 },
   jelly: { emoji: '🪼', size: 30 },
-  shark: { emoji: '🦈', size: 32 }
+  shark: { emoji: '🦈', size: 32 },
+  rock:  { emoji: '🪨', size: 30 },
+  dolphin: { emoji: '🐬', size: 34 }
 };
+// Distance unlocks: the beach keeps showing you new water the farther you ride.
+const ROCK_UNLOCK_YD    = 300;     // jetty rocks join the pool — and they sit LOW
+const DOLPHIN_UNLOCK_YD = 600;     // dolphins join the pool — moving +100 pickups
 
 // ---------- Game state ----------
 let gameState;                     // 'menu' | 'playing' | 'choice' | 'ended'
@@ -245,6 +250,7 @@ let paused;
 let surfer, items, particles, floaters;
 let distPx, scorePts, pocketPos, speed, scroll, simTime, shake;
 let itemIn, lastHundred, lastCause;
+let rockWarned = false, dolphinWarned = false;   // one-time unlock callouts, per wave
 let upHeld = false, downHeld = false;
 let pointerHeld = false, pointerDir = 0;
 let testMove = null;               // headless-test override for input
@@ -260,9 +266,10 @@ const PETE_WIPE = {
   high:  '"Over the falls! Spectacular. Painful — but spectacular."',
   low:   '"You sank, it left. That wave has commitment issues."',
   jelly: '"Jellyfish got you. I DID yell. You were busy screaming."',
-  shark: '"That fin owns the break now. We respect the new landlord."'
+  shark: '"That fin owns the break now. We respect the new landlord."',
+  rock:  '"Jetty rocks. Low and sneaky — ride the top half down there, brah."'
 };
-const PETE_TITLES = { high: '🌊 WIPEOUT', low: '🌊 WIPEOUT', jelly: '🪼 STUNG!', shark: '🦈 CLOSE CALL!' };
+const PETE_TITLES = { high: '🌊 WIPEOUT', low: '🌊 WIPEOUT', jelly: '🪼 STUNG!', shark: '🦈 CLOSE CALL!', rock: '🪨 ON THE ROCKS!' };
 const PETE_BACK_OUT = [
   '"Again. The set is still rolling."',
   '"That\'s the spirit. Salt water fixes everything."',
@@ -276,6 +283,7 @@ const PETE_TRICK = [
 ];
 const PETE_STAR  = ['"Shiny! Bank it!"', '"Star power, baby."'];
 const PETE_SHELL = ['"Souvenir!"', '"Shell yeah."'];
+const PETE_DOLPHIN = ['"A dolphin! Even the locals are cheering for you."', '"Dolphin escort! They like your style."'];
 const PETE_CLOSE = [
   '"Same time tomorrow. I\'ll bring the wax."',
   '"Good session. The beach approves."',
@@ -904,6 +912,7 @@ function resetGame() {
   items = []; particles = []; floaters = [];
   itemIn = 460;                    // first item arrives with a little breathing room
   lastHundred = 0; lastCause = null;
+  rockWarned = false; dolphinWarned = false;
   upHeld = false; downHeld = false; pointerHeld = false;
   document.getElementById('pauseBtn').textContent = '⏸ Pause';
   setMsg('Paddle out, find the glowing pocket, and stay in it…');
@@ -916,14 +925,22 @@ function spawnItem(kind, facePos, x) {
   if (!kind) {
     const r = Math.random();
     kind = r < 0.30 ? 'star' : r < 0.55 ? 'shell' : r < 0.78 ? 'jelly' : 'shark';
+    // Distance unlocks join the pool as the ride goes on (never before).
+    if (distYd() >= DOLPHIN_UNLOCK_YD && Math.random() < 0.09) kind = 'dolphin';
+    else if (distYd() >= ROCK_UNLOCK_YD && Math.random() < 0.13) kind = 'rock';
   }
-  items.push({
+  const it = {
     kind,
     x: (x !== undefined) ? x : W + 50,
     facePos: (facePos !== undefined) ? facePos : 0.12 + Math.random() * 0.76,
     phase: Math.random() * Math.PI * 2,
     gone: false
-  });
+  };
+  if (kind === 'rock' && facePos === undefined) {
+    it.facePos = 0.80 + Math.random() * 0.15;   // jetty rocks sit low on the face
+  }
+  if (kind === 'dolphin') it.baseFacePos = it.facePos;   // dolphins cruise around this line
+  items.push(it);
 }
 
 // ---------- Tricks ----------
@@ -1047,6 +1064,7 @@ function inputDir() {
   return 0;
 }
 function setMove(d) { testMove = d; }
+function setDistPx(px) { distPx = px; }   // headless-test override, like setMove
 
 // ---------- Main update ----------
 function update(dt) {
@@ -1068,6 +1086,20 @@ function update(dt) {
     speed = Math.min(MAX_SPEED, START_SPEED + hund * SPEED_STEP);
     addFloater((hund * 100) + ' yd — picking up!', W / 2, 108, '#ffffff');
     setMsg('🏖️ ' + (hund * 100) + ' yards down the beach. The wave is picking up…');
+  }
+
+  // Distance unlocks: one-time callouts the first time each one joins the water
+  if (!rockWarned && distYd() >= ROCK_UNLOCK_YD) {
+    rockWarned = true;
+    addFloater('🪨 THE JETTY — rocks sit LOW!', W / 2, 140, '#ffd9d0');
+    setMsg('🧢 Pete: "Jetty rocks ahead — they sit low on the face. Stay high!"');
+    peteSay('"Jetty rocks past here — low and sneaky. Top half of the face, brah."');
+  }
+  if (!dolphinWarned && distYd() >= DOLPHIN_UNLOCK_YD) {
+    dolphinWarned = true;
+    addFloater('🐬 DOLPHINS! +100 — go meet one!', W / 2, 140, '#d0f4ff');
+    setMsg('🧢 Pete: "Dolphins cruising the face — worth +100 if you can meet one!"');
+    peteSay('"Dolphins! They cruise up and down the face — go say hi."');
   }
 
   // Movement on the face
@@ -1111,6 +1143,11 @@ function update(dt) {
   }
   for (const it of items) {
     it.x -= dx;
+    if (it.kind === 'dolphin') {
+      // Dolphins cruise up and down the face around the line they joined at.
+      it.facePos = Math.max(0.08, Math.min(0.94,
+        it.baseFacePos + Math.sin(simTime * 1.4 + it.phase) * 0.20));
+    }
     if (!it.gone &&
         Math.abs(it.x - SURFER_X) < 30 &&
         Math.abs(it.facePos - surfer.facePos) < 0.11) {
@@ -1121,7 +1158,7 @@ function update(dt) {
       sparkle(ipf.x, ipf.y);
       AU.pickup(it.kind);
       addFloater('+' + POINTS[it.kind], ipf.x, ipf.y - 18, '#f5c542');
-      peteSay(pickLine(it.kind === 'star' ? PETE_STAR : PETE_SHELL));
+      peteSay(pickLine(it.kind === 'star' ? PETE_STAR : it.kind === 'dolphin' ? PETE_DOLPHIN : PETE_SHELL));
     }
   }
   items = items.filter(it => !it.gone && it.x > -50);
@@ -1575,14 +1612,16 @@ if (typeof module !== 'undefined' && module.exports) {
     POCKET_HALF, POCKET_PTS, STYLE_GAIN, STYLE_DECAY,
     TRICK_COST, TRICK_POINTS, TRICK_SPIN_TIME, TRICK_SAFE_TIME,
     POINTS, HAZARDS, ITEM_DEF,
+    ROCK_UNLOCK_YD, DOLPHIN_UNLOCK_YD,
     pocketPosAt, crestY, faceYAt, distYd, score, inPocket,
     AU,
-    resetGame, update, doTrick, spawnItem, setMove, die,
-    startSession, paddleBackOut, headIn,
+    resetGame, update, doTrick, spawnItem, setMove, setDistPx, die,
+    startSession, paddleBackOut, headIn, togglePause,
     get state() {
       return {
         gameState, paused, surfer, items, scorePts, pocketPos,
-        speed, distPx, best, lastCause, inPocket: inPocket(),
+        speed, distPx, simTime, best, lastCause, inPocket: inPocket(),
+        rockWarned, dolphinWarned,
         sessionScore, sessionWaves, sessionDist
       };
     }
